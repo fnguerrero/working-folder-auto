@@ -6,11 +6,9 @@ Comparador histórico argentino: "si en tal mes ponía $100.000 en plazo fijo, e
 
 ## Estado: en curso
 
-Funciona con datos oficiales de 2004-01 a 2026-09; la inflación de 2007-01 a 2012-07 es el IPC de San Luis. Falta:
+Funciona con datos oficiales de 2004-01 a 2026-09; la inflación de 2007-01 a 2012-07 es el IPC de San Luis. El dólar blue está desde 2019 (fuente privada, redondeado a pesos enteros). Falta:
 
-- Dólar blue (sin publicación oficial).
-
-Se puede cargar en la página con un CSV propio. Detalle en [FUENTES.md](FUENTES.md).
+- Dólar blue de 2004 a 2018. Se puede cargar en la página con un CSV propio. Detalle en [FUENTES.md](FUENTES.md).
 
 ## Qué tiene
 

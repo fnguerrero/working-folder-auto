@@ -125,9 +125,15 @@ test('la serie de referencia no tiene huecos y usa San Luis de 2007-01 a 2012-07
 /* Mismos datos sin San Luis: sirve para probar cómo se comporta la cuenta cuando falta inflación. */
 const sinSanLuis = PF.armarDatos({ ...csv, ipcSanLuis: 'mes,indice\n' });
 
-test('sin carga del usuario no hay blue', () => {
-  assert.equal(datos.blue.size, 0);
-  assert.deepEqual(PF.disponibles(datos), ['pf', 'dolar', 'nada']);
+test('el blue del repo va de 2019-01 a 2026-09, coincide con la segunda fuente y no entra en las ventanas', () => {
+  const meses = [...datos.blue.keys()].sort();
+  assert.equal(meses.length, 93);
+  assert.equal(meses[0], '2019-01');
+  meses.forEach((m, i) => assert.equal(m, PF.sumar('2019-01', i)));
+  for (const f of PF.parseCSV(leer('cotejo/blue_argentinadatos.csv')).filas) cerca(datos.blue.get(f.mes) / Number(f.blue), 1, 0.03);
+  assert.deepEqual(PF.paraVentanas(datos), ['pf', 'dolar', 'nada']);
+  assert.equal(PF.ventanas(datos, 12).length, 261);
+  assert.deepEqual(PF.disponibles(datos), ['pf', 'dolar', 'blue', 'nada']);
 });
 
 test('datos.js está al día con los CSV', () => {
@@ -171,7 +177,7 @@ test('simular: nominal, pesos de hoy y variación real', () => {
 test('simular: con hueco de inflación da nominal pero no inventa lo real', () => {
   const r = PF.simular(sinSanLuis, { desde: '2008-01', hasta: '2010-01', monto: 100 });
   assert.equal(r.inflacionPeriodo, null);
-  for (const x of r.resultados) {
+  for (const x of r.resultados.filter((y) => !y.sinDato)) {
     assert.ok(x.nominal > 0);
     assert.equal(x.hoy, null);
     assert.equal(x.variacionReal, null);
@@ -209,7 +215,7 @@ test('las cifras del ANALISIS.md salen del código', () => {
   assert.equal(r.total, 261);
   assert.deepEqual(r.ganadas, { pf: 145, dolar: 116 });
   const s = PF.simular(datos, { desde: '2019-12', hasta: '2026-09', monto: 100000 });
-  assert.deepEqual(s.resultados.map((x) => Math.round(x.nominal)), [2147925, 2528046, 100000]);
+  assert.deepEqual(s.resultados.map((x) => Math.round(x.nominal)), [2147925, 2528046, 2133953, 100000]);
 });
 
 /* ---------- carga y actualización ---------- */

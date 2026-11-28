@@ -80,7 +80,8 @@
     const validos = sim.resultados.filter((r) => !r.sinDato).sort((a, b) => b.nominal - a.nominal);
     for (const r of validos.concat(sim.resultados.filter((x) => x.sinDato))) {
       const t = el('div', { class: 'tarjeta', style: color(r.estrategia), 'data-estrategia': r.estrategia }, el('h3', {}, NOMBRES[r.estrategia]));
-      if (r.sinDato) t.append(el('p', { class: 'suave' }, r.estrategia === 'mezcla' && suma === 0 ? 'Poné algún porcentaje.' : 'Faltan datos en ese período.'));
+      if (r.sinDato) t.append(el('p', { class: 'suave' }, r.estrategia === 'mezcla' && suma === 0 ? 'Poné algún porcentaje.'
+        : r.estrategia === 'blue' ? 'Faltan datos en ese período: el blue incluido arranca en enero de 2019.' : 'Faltan datos en ese período.'));
       else {
         t.append(
           el('b', {}, pesos(r.nominal)),
@@ -172,7 +173,7 @@
     const p = parametros();
     const lista = PF.ventanas(datos, n, { renovacion: p.renovacion, inflacion: p.inflacion });
     const r = PF.resumen(lista);
-    const nombres = PF.disponibles(datos);
+    const nombres = PF.paraVentanas(datos);
     const cont = $('resumen');
     cont.textContent = '';
     $('porDecada').textContent = '';
@@ -188,7 +189,9 @@
       lineas.append(el('li', {}, rotulo(e), t));
     }
     cont.append(barra, lineas);
-    if (datos.blue.size) cont.append(el('p', { class: 'suave' }, 'Con el blue cargado, solo cuentan las ventanas que tienen blue al entrar y en todos los meses.'));
+    cont.append(el('p', { class: 'suave' }, datos.blueEnVentanas
+      ? 'Con tu blue cargado, solo cuentan las ventanas que tienen blue al entrar y en todos los meses.'
+      : 'Acá no entra el blue: su serie arranca en 2019 y recortaría las ventanas anteriores.'));
 
     const decadas = [['2004-2009', '2004', '2009'], ['2010-2019', '2010', '2019'], ['2020 en adelante', '2020', '9999']];
     const tabla = $('porDecada');
@@ -215,7 +218,6 @@
     $('campoBlue').hidden = !hayBlue;
     $('quitar').hidden = !carga;
     $('avisoInventado').hidden = !(carga && carga.inventado);
-    $('avisoFalta').hidden = !!carga;
     pintarSimulador();
     pintarVentanas();
   }
@@ -249,7 +251,7 @@
     } catch (e) { /* sin almacenamiento: se sigue igual */ }
     datos = PF.armarDatos(window.DATOS, carga);
     for (const id of ['desde', 'hasta']) { $(id).min = datos.desde; $(id).max = datos.hasta; }
-    $('desde').value = '2017-01';
+    $('desde').value = '2019-01';
     $('hasta').value = datos.hasta;
     $('cobertura').textContent = `Cobertura: plazo fijo y dólar de ${nombreMes(datos.desde)} a ${nombreMes(datos.hasta)}; inflación hasta ${nombreMes(PF.ultimoMes(datos.inflacion.referencia))}.`;
 

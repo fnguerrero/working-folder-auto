@@ -1,6 +1,6 @@
 # Qué muestran los datos (2004-01 a 2026-09)
 
-Comparación histórica, no recomendación. Compite **plazo fijo renovado cada mes con intereses**, **dólar oficial mayorista** y **pesos quietos**. El blue no está. Fuentes y huecos en [FUENTES.md](FUENTES.md).
+Comparación histórica, no recomendación. Compite **plazo fijo renovado cada mes con intereses**, **dólar oficial mayorista** y **pesos quietos**. El blue entra solo desde 2019, en su propia sección. Fuentes y huecos en [FUENTES.md](FUENTES.md).
 
 ## Por tramo: $100.000 puestos al principio
 
@@ -45,9 +45,20 @@ Pesos quietos no ganó ninguna.
 
 Las ventanas se pisan entre sí (la de enero y la de febrero comparten 11 meses): **no son pruebas independientes**, y en plazos largos hay muy pocos períodos realmente distintos. Todas las de 10 años pasan por al menos una devaluación grande.
 
+## Con el blue, desde 2019
+
+El blue sale de una fuente privada y viene **redondeado a pesos enteros** (ver [FUENTES.md](FUENTES.md)): las diferencias chicas no significan nada.
+
+| Entrada → salida | Plazo fijo | Dólar oficial | Dólar blue | Contra la inflación (PF / oficial / blue) |
+|---|---:|---:|---:|---|
+| 2019-01 → 2026-09 | $3.284.872 | **$4.047.919** | $3.975.146 | −50,2 % / −38,7 % / −39,8 % |
+| 2019-12 → 2026-09 | $2.147.925 | **$2.528.046** | $2.133.953 | −51,3 % / −42,7 % / −51,7 % |
+
+En las 81 ventanas de 12 meses con entrada entre 2019-01 y 2025-09 el reparto fue parejo: ganó el blue en 28, el plazo fijo en 27 y el oficial en 26. Le ganaron a la inflación el oficial en 28, el plazo fijo en 24 y el blue en 23.
+
 ## Lo que estos datos no dicen
 
-- **Cuánto se podía comprar.** Hubo años con cepo, cupos o prohibición: el dólar oficial de la tabla muchas veces no estaba disponible para una persona, y el que sí se conseguía (blue u otros) no está acá.
+- **Cuánto se podía comprar.** Hubo años con cepo, cupos o prohibición: el dólar oficial de la tabla muchas veces no estaba disponible para una persona, y el que sí se conseguía (blue u otros) acá solo está desde 2019 y redondeado.
 - **Precio real de compra y venta.** El mayorista es más bajo que el minorista y no incluye diferencia entre puntas, recargos ni impuestos.
 - **Impuestos y comisiones** sobre intereses o tenencia.
 - **La tasa de cada banco.** Es un promedio del sistema, para 30 a 59 días; acá se aplica como TNA × 30/365 una vez por mes.
