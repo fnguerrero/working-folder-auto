@@ -2,6 +2,10 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-01
+- Noche liviana por consumo (semanal 45% cerca del ritmo, 66%): sin pedidos `noche` en working-folder-auto ni en azarium, no se trabajó nada.
+- Sin revisar: pedidos de multimarket (la credencial de GitHub del conector sigue rechazada y no hay `gh`; renovar el token).
+
 ## 2026-11-28
 - **Plazo fijo, dólar o inflación** (experimentos, sugerencia #6, de día, en curso): sumado el dólar blue desde 2019 (Bluelytics, redondeado a pesos enteros). Falta el blue anterior. Verif: tests. Probar: https://fnguerrero.github.io/working-folder-auto/experimentos/plazo-fijo-vs-dolar/
 
