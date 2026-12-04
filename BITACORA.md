@@ -2,6 +2,9 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-04
+- Noche sin trabajo (modo COMPLETO, semanal 2%): no pude leer los issues de ningún repo. El conector de GitHub rechaza la credencial (Bad credentials), no hay `gh` y la API sin autenticar da límite de uso. Sin saber si hay pedidos `noche` ni qué ideas se rechazaron, no arranqué nada por mi cuenta. Hace falta renovar el token del conector `github-personal` (o instalar `gh`).
+
 ## 2026-12-01
 - Noche liviana por consumo (semanal 45% cerca del ritmo, 66%): sin pedidos `noche` en working-folder-auto ni en azarium, no se trabajó nada.
 - Sin revisar: pedidos de multimarket (la credencial de GitHub del conector sigue rechazada y no hay `gh`; renovar el token).
