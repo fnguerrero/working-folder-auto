@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HTTP en criollo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%9A%A6%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#f4f4f1; --card:#fff; --fg:#1e1f1c; --muted:#6a6c64; --line:#e1e2db; --accent:#1f6f8b; --code:#eceee8; --f1:#6a6c64; --f2:#2f7d4f; --f3:#b7791f; --f4:#c0392b; --f5:#7a2e8c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131412; --card:#1c1e1a; --fg:#ebece6; --muted:#a0a398; --line:#30332c; --accent:#5cc4e4; --code:#171915; --f1:#a0a398; --f2:#7bd39b; --f3:#e4b55a; --f4:#f0867a; --f5:#d9a3e8; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.45; }
+  header, main { max-width:900px; margin:0 auto; padding:0 16px; }
+  header { padding-top:18px; }
+  h1 { margin:0; font-size:1.5rem; }
+  header p { margin:4px 0 0; color:var(--muted); }
+  main { padding-bottom:32px; display:grid; gap:14px; margin-top:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .panel h2 { margin:0 0 8px; font-size:1rem; }
+  select, input[type=search] { font:inherit; width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+  .filtros { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .filtros button { font:inherit; padding:6px 12px; border-radius:99px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:36px; }
+  .filtros button[aria-pressed=true] { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  .resp { margin-top:10px; padding:10px 12px; border-left:4px solid var(--accent); background:var(--code); border-radius:6px; }
+  .lista { display:grid; gap:8px; }
+  details.cod { border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  details.cod summary { cursor:pointer; padding:10px 12px; display:flex; gap:10px; align-items:baseline; min-height:44px; }
+  .num { font-weight:700; font-variant-numeric:tabular-nums; font-size:1.1rem; min-width:3ch; }
+  .f1 .num{color:var(--f1)} .f2 .num{color:var(--f2)} .f3 .num{color:var(--f3)} .f4 .num{color:var(--f4)} .f5 .num{color:var(--f5)}
+  .nom { font-weight:600; } .res { color:var(--muted); font-size:.9rem; }
+  .cuerpo { padding:0 12px 12px; display:grid; gap:6px; }
+  .cuerpo b { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); display:block; }
+  pre { margin:0; padding:8px 10px; background:var(--code); border-radius:8px; overflow-x:auto; font-size:.85rem; }
+  .copiar { justify-self:start; font:inherit; font-size:.85rem; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:36px; }
+  .vacio { color:var(--muted); padding:8px; }
+  a { color:var(--accent); }
+  footer { max-width:900px; margin:0 auto; padding:0 16px 24px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HTTP en criollo</h1>
+  <p>Qué significa cada código de estado, cuándo devolverlo y cómo se escribe en ASP.NET Core.</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="h-sit">
+    <h2 id="h-sit">¿Qué código devuelvo?</h2>
+    <label for="sit" class="res">Elegí tu situación</label>
+    <select id="sit"></select>
+    <div class="resp" id="respuesta" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ref">
+    <h2 id="h-ref">Todos los códigos</h2>
+    <input type="search" id="q" placeholder="Buscá por número o palabra: 40, timeout, token…" aria-label="Buscar código">
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por familia"></div>
+    <div class="lista" id="lista" style="margin-top:10px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>¿Y uno que no está?</h2>
+    <input type="search" id="otro" placeholder="Escribí un código, por ejemplo 418" aria-label="Código desconocido">
+    <div class="resp" id="otroResp" aria-live="polite" hidden></div>
+  </section>
+</main>
+<footer>Lo que no se pudo verificar: los números de límites (por ejemplo los ~28,6 MB de Kestrel) son los valores por defecto y pueden cambiar según la versión de .NET.</footer>
+<script src="logica.js"></script>
+<script>
+(function () {
+  var L = window.HttpCriollo;
+  var $ = function (id) { return document.getElementById(id); };
+  var fam = 0;
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function tarjeta(x, abierta) {
+    var f = L.familia(x.c);
+    return '<details class="cod f' + f + '"' + (abierta ? ' open' : '') + ' id="c' + x.c + '"><summary><span class="num">' + x.c + '</span><span><span class="nom">' + esc(x.n) +
+      '</span><br><span class="res">' + esc(x.d) + '</span></span></summary><div class="cuerpo">' +
+      '<div><b>Cuándo devolverlo</b>' + esc(x.u) + '</div>' +
+      '<div><b>En ASP.NET Core</b><pre><code>' + esc(x.cs) + '</code></pre></div>' +
+      '<div><b>Ojo con</b>' + esc(x.t) + '</div>' +
+      '<div><b>¿Conviene reintentar?</b>' + esc(x.r) + '</div>' +
+      '<button class="copiar" type="button" data-cs="' + esc(x.cs) + '">Copiar el C#</button></div></details>';
+  }
+
+  function dibujar() {
+    var r = L.buscar($('q').value, fam);
+    $('lista').innerHTML = r.length ? r.map(function (x) { return tarjeta(x, false); }).join('') : '<div class="vacio">Nada con eso. Probá con otra palabra o con el número.</div>';
+  }
+
+  // filtros
+  var bs = [{ f: 0, t: 'Todos' }].concat([1, 2, 3, 4, 5].map(function (n) { return { f: n, t: n + 'xx ' + L.FAMILIAS[n].nombre }; }));
+  $('filtros').innerHTML = bs.map(function (b) { return '<button type="button" data-f="' + b.f + '" aria-pressed="' + (b.f === 0) + '">' + esc(b.t) + '</button>'; }).join('');
+  $('filtros').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    fam = Number(b.dataset.f);
+    Array.prototype.forEach.call($('filtros').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    dibujar();
+  });
+  $('q').addEventListener('input', dibujar);
+
+  // situaciones
+  $('sit').innerHTML = '<option value="">— elegí una —</option>' + L.SITUACIONES.map(function (s, i) { return '<option value="' + i + '">' + esc(s.s) + '</option>'; }).join('');
+  $('sit').addEventListener('change', function () {
+    var v = $('sit').value, box = $('respuesta');
+    if (v === '') { box.hidden = true; return; }
+    var x = L.porCodigo(L.SITUACIONES[Number(v)].c);
+    box.hidden = false;
+    box.innerHTML = '<b>' + x.c + ' ' + esc(x.n) + '</b> — ' + esc(x.d) + '<pre><code>' + esc(x.cs) + '</code></pre><a href="#c' + x.c + '">Ver el detalle</a>';
+  });
+  $('respuesta').addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    e.preventDefault();
+    fam = 0; $('q').value = ''; dibujar();
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (el) { el.open = true; el.scrollIntoView({ block: 'center' }); }
+  });
+
+  // código desconocido
+  $('otro').addEventListener('input', function () {
+    var v = $('otro').value.trim(), box = $('otroResp');
+    if (!v) { box.hidden = true; return; }
+    var x = L.porCodigo(v);
+    box.hidden = false;
+    box.textContent = x ? (x.c + ' ' + x.n + ': ' + x.d) : (L.explicarDesconocido(v) || 'Los códigos HTTP van de 100 a 599.');
+  });
+
+  // copiar
+  $('lista').addEventListener('click', function (e) {
+    var b = e.target.closest('.copiar'); if (!b) return;
+    var t = b.dataset.cs, ok = function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar el C#'; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(ok, function () { b.textContent = 'No se pudo copiar'; }); } catch (err) { b.textContent = 'No se pudo copiar'; }
+  });
+
+  dibujar();
+})();
+</script>
+</body>
+</html>

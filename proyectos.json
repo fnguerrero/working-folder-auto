@@ -698,5 +698,19 @@
     "detalle": "Nueve capítulos con tiempo y memoria de cada variante y una tabla «si ves esto, hacé esto» para discutir en code review.",
     "destacado": false,
     "actualizado": "2026-11-26"
+  },
+  {
+    "slug": "http-en-criollo",
+    "nombre": "HTTP en criollo",
+    "categoria": "herramientas",
+    "descripcion": "Qué significa cada código de estado HTTP, cuándo devolverlo y cómo se escribe en ASP.NET Core, con un buscador por situación.",
+    "estado": "terminado",
+    "probar": "herramientas/http-en-criollo/",
+    "desde": "2026-12-04",
+    "icono": "🚦",
+    "para": "devs",
+    "detalle": "Elegís qué te pasó (email repetido, token vencido, falta un recurso) y te dice el código correcto con el C# para copiar. Tiene 37 códigos con la trampa más común de cada uno y si conviene reintentar.",
+    "destacado": false,
+    "actualizado": "2026-12-04"
   }
-]
+]
