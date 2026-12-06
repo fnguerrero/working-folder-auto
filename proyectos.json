@@ -712,5 +712,19 @@
     "detalle": "Elegís qué te pasó (email repetido, token vencido, falta un recurso) y te dice el código correcto con el C# para copiar. Tiene 37 códigos con la trampa más común de cada uno y si conviene reintentar.",
     "destacado": false,
     "actualizado": "2026-12-04"
+  },
+  {
+    "slug": "json-diff-en-criollo",
+    "nombre": "JSON diff en criollo",
+    "categoria": "herramientas",
+    "descripcion": "Pegás dos JSON y te dice qué se agregó, qué se quitó y qué cambió, con la ruta de cada cosa y avisos de las trampas típicas.",
+    "estado": "terminado",
+    "probar": "herramientas/json-diff-en-criollo/",
+    "desde": "2026-12-06",
+    "icono": "🔍",
+    "para": "devs",
+    "detalle": "Compara la respuesta de un endpoint antes y después de un cambio, o dos versiones de un appsettings. Marca agregados, quitados y cambiados por ruta, avisa si un número pasó a texto o a null y puede ignorar el orden de las listas.",
+    "destacado": false,
+    "actualizado": "2026-12-06"
   }
-]
+]

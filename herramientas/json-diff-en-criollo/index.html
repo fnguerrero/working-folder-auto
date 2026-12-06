@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>JSON diff en criollo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#f4f4f1; --card:#fff; --fg:#1e1f1c; --muted:#6a6c64; --line:#e1e2db; --accent:#1f6f8b; --code:#eceee8; --mas:#2f7d4f; --menos:#c0392b; --cambio:#b7791f; --tipo:#7a2e8c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131412; --card:#1c1e1a; --fg:#ebece6; --muted:#a0a398; --line:#30332c; --accent:#5cc4e4; --code:#171915; --mas:#7bd39b; --menos:#f0867a; --cambio:#e4b55a; --tipo:#d9a3e8; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.45; }
+  header, main { max-width:1000px; margin:0 auto; padding:0 16px; }
+  header { padding-top:18px; } h1 { margin:0; font-size:1.5rem; } header p { margin:4px 0 0; color:var(--muted); }
+  main { padding-bottom:32px; display:grid; gap:14px; margin-top:12px; }
+  .entradas { display:grid; gap:12px; } @media (min-width:700px) { .entradas { grid-template-columns:1fr 1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  label { font-weight:600; font-size:.9rem; }
+  textarea { font:.85rem ui-monospace,Consolas,monospace; width:100%; min-height:170px; margin-top:6px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); resize:vertical; }
+  .error { color:var(--menos); margin:6px 0 0; font-size:.9rem; min-height:1.2em; }
+  .barra { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:40px; }
+  button.principal { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
+  .opc { display:flex; gap:6px; align-items:center; min-height:40px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+  .chip { padding:3px 10px; border-radius:99px; border:1px solid currentColor; font-size:.85rem; font-weight:600; }
+  .agregado{color:var(--mas)} .quitado{color:var(--menos)} .cambiado{color:var(--cambio)} .tipo{color:var(--tipo)}
+  ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  li { border:1px solid var(--line); border-left-width:5px; border-radius:8px; padding:8px 10px; min-width:0; }
+  li code { font:.85rem ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
+  .ruta { font-weight:600; }
+  .vals { display:grid; gap:2px; margin-top:4px; font-size:.85rem; }
+  .vals span { overflow-wrap:anywhere; }
+  .aviso { margin-top:4px; font-size:.85rem; color:var(--muted); }
+  .igual { color:var(--mas); font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>JSON diff en criollo</h1>
+  <p>Pegá dos JSON y te digo qué se agregó, qué se quitó y qué cambió, con la ruta de cada cosa.</p>
+</header>
+<main>
+  <div class="entradas">
+    <div class="panel"><label for="a">Antes</label><textarea id="a" spellcheck="false" aria-describedby="ea"></textarea><p class="error" id="ea" role="alert"></p></div>
+    <div class="panel"><label for="b">Después</label><textarea id="b" spellcheck="false" aria-describedby="eb"></textarea><p class="error" id="eb" role="alert"></p></div>
+  </div>
+  <div class="barra">
+    <button id="comparar" class="principal" type="button">Comparar</button>
+    <button id="ejemplo" type="button">Cargar un ejemplo</button>
+    <button id="cruzar" type="button">Intercambiar</button>
+    <label class="opc"><input type="checkbox" id="orden"> Ignorar el orden de las listas</label>
+  </div>
+  <section class="panel" id="resultado" aria-live="polite" hidden></section>
+</main>
+<script src="logica.js"></script>
+<script>
+(function () {
+  var L = window.JsonDiff, $ = function (i) { return document.getElementById(i); };
+  var ETQ = { agregado: 'Agregado', quitado: 'Quitado', cambiado: 'Cambió', tipo: 'Cambió de tipo' };
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function fila(d) {
+    var v = '';
+    if (d.tipo === 'agregado') v = '<span>ahora: <code>' + esc(L.mostrar(d.despues)) + '</code></span>';
+    else if (d.tipo === 'quitado') v = '<span>antes: <code>' + esc(L.mostrar(d.antes)) + '</code></span>';
+    else v = '<span>antes: <code>' + esc(L.mostrar(d.antes)) + '</code></span><span>ahora: <code>' + esc(L.mostrar(d.despues)) + '</code></span>' +
+      (d.tipo === 'tipo' ? '<span>(' + L.NOMBRE_TIPO[L.tipoDe(d.antes)] + ' → ' + L.NOMBRE_TIPO[L.tipoDe(d.despues)] + ')</span>' : '');
+    return '<li class="' + d.tipo + '"><span class="ruta ' + d.tipo + '">' + ETQ[d.tipo] + '</span> <code>' + esc(d.ruta) + '</code><div class="vals">' + v + '</div>' +
+      (d.aviso ? '<div class="aviso">' + esc(d.aviso) + '</div>' : '') + '</li>';
+  }
+
+  function comparar() {
+    var pa = L.parsear($('a').value), pb = L.parsear($('b').value), r = $('resultado');
+    $('ea').textContent = pa.error ? 'Antes: ' + pa.error : '';
+    $('eb').textContent = pb.error ? 'Después: ' + pb.error : '';
+    if (pa.error || pb.error) { r.hidden = true; return; }
+    var ds = L.diff(pa.valor, pb.valor, { ignorarOrden: $('orden').checked }), s = L.resumen(ds);
+    r.hidden = false;
+    if (!ds.length) { r.innerHTML = '<p class="igual">Son iguales' + ($('orden').checked ? ' (ignorando el orden de las listas)' : '') + '.</p>'; return; }
+    r.innerHTML = '<div class="chips">' + ['agregado', 'quitado', 'cambiado', 'tipo'].filter(function (k) { return s[k]; }).map(function (k) {
+      return '<span class="chip ' + k + '">' + s[k] + ' ' + (k === 'tipo' ? 'de tipo' : k + (s[k] > 1 ? 's' : '')) + '</span>'; }).join('') + '</div><ul>' + ds.map(fila).join('') + '</ul>';
+  }
+
+  $('comparar').addEventListener('click', comparar);
+  $('orden').addEventListener('change', function () { if (!$('resultado').hidden) comparar(); });
+  $('cruzar').addEventListener('click', function () { var t = $('a').value; $('a').value = $('b').value; $('b').value = t; comparar(); });
+  $('ejemplo').addEventListener('click', function () {
+    $('a').value = JSON.stringify({ id: 42, nombre: 'Ana Pérez', edad: '31', activo: true, roles: ['admin', 'dev'], direccion: { calle: 'Mitre 123', piso: null }, tags: ['a', 'b'] }, null, 2);
+    $('b').value = JSON.stringify({ id: 42, nombre: 'Ana Pérez ', edad: 31, activo: true, roles: ['dev', 'admin'], direccion: { calle: 'Mitre 123', piso: 4 }, email: 'ana@ejemplo.com' }, null, 2);
+    comparar();
+  });
+})();
+</script>
+</body>
+</html>

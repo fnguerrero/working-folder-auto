@@ -2,6 +2,10 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-06
+- **JSON diff en criollo** (herramientas, nuevo, terminado): compara dos JSON y lista lo agregado, quitado y cambiado por ruta, con avisos (número como texto, null, espacios) y opción de ignorar el orden de las listas. Verif: 10 tests con `node --test` y e2e a 360 y 1280 px. No probado: JSON de varios MB. Probar: https://fnguerrero.github.io/working-folder-auto/herramientas/json-diff-en-criollo/
+- Sigo sin poder leer los issues (token de `github-personal` rechazado, sin `gh`): sin pedidos `noche` revisados ni ideas nuevas. Modo COMPLETO, semanal 15%.
+
 ## 2026-12-04
 - **HTTP en criollo** (herramientas, nuevo, terminado): referencia de 37 códigos de estado con el C# de ASP.NET Core, selector por situación y búsqueda. Verif: 6 tests con `node --test` y e2e a 360 y 1280 px. No probado: los fragmentos de C# no se compilaron. Probar: https://fnguerrero.github.io/working-folder-auto/herramientas/http-en-criollo/
 - Noche sin trabajo (modo COMPLETO, semanal 2%): no pude leer los issues de ningún repo. El conector de GitHub rechaza la credencial (Bad credentials), no hay `gh` y la API sin autenticar da límite de uso. Sin saber si hay pedidos `noche` ni qué ideas se rechazaron, no arranqué nada por mi cuenta. Hace falta renovar el token del conector `github-personal` (o instalar `gh`).
