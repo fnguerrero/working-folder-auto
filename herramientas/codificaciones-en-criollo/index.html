@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Codificaciones en criollo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%94%A4%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#f4f4f1; --card:#fff; --fg:#1e1f1c; --muted:#6a6c64; --line:#e1e2db; --accent:#1f6f8b; --code:#eceee8; --mal:#c0392b; --ok:#2f7d4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131412; --card:#1c1e1a; --fg:#ebece6; --muted:#a0a398; --line:#30332c; --accent:#5cc4e4; --code:#171915; --mal:#f0867a; --ok:#7bd39b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.45; }
+  header, main { max-width:900px; margin:0 auto; padding:0 16px; }
+  header { padding-top:18px; } h1 { margin:0; font-size:1.5rem; } header p { margin:4px 0 0; color:var(--muted); }
+  main { padding-bottom:32px; display:grid; gap:14px; margin-top:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  textarea { font:.9rem ui-monospace,Consolas,monospace; width:100%; min-height:110px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); resize:vertical; }
+  .modos { display:flex; gap:6px; margin-bottom:10px; }
+  .modos button { font:inherit; padding:8px 14px; border-radius:99px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:40px; }
+  .modos button[aria-pressed=true] { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
+  .res { border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
+  .res h2 { margin:0 0 6px; font-size:.95rem; }
+  .res pre { margin:0; padding:8px 10px; background:var(--code); border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.85rem; }
+  .res .cs { color:var(--muted); font-size:.8rem; margin-top:6px; overflow-wrap:anywhere; }
+  .res .cs code { font-family:ui-monospace,Consolas,monospace; }
+  .grid { display:grid; gap:10px; margin-top:10px; }
+  .copiar { margin-top:6px; font:inherit; font-size:.85rem; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:36px; }
+  .error { color:var(--mal); font-size:.9rem; margin:0; }
+  .vacio { color:var(--muted); }
+  .bien h2 { color:var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Codificaciones en criollo</h1>
+  <p>Base64, hexadecimal, URL, HTML y escapes de JSON: codificá, decodificá o pegá algo y te digo qué es. Con el C# de cada uno.</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="modos" role="group" aria-label="Modo">
+      <button type="button" id="mCod" aria-pressed="true">Codificar</button>
+      <button type="button" id="mDec" aria-pressed="false">Decodificar</button>
+    </div>
+    <label for="entrada" class="vacio" id="lblEntrada">Texto a codificar</label>
+    <textarea id="entrada" spellcheck="false"></textarea>
+    <div class="grid" id="salida" aria-live="polite"></div>
+  </section>
+</main>
+<script src="logica.js"></script>
+<script>
+(function () {
+  var L = window.Codif, $ = function (i) { return document.getElementById(i); }, modo = 'cod';
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function bloque(titulo, texto, cs, clase) {
+    return '<div class="res ' + (clase || '') + '"><h2>' + esc(titulo) + '</h2><pre>' + esc(texto) + '</pre>' + (cs ? '<div class="cs">C#: <code>' + esc(cs) + '</code></div>' : '') +
+      '<button class="copiar" type="button" data-t="' + esc(texto) + '">Copiar</button></div>';
+  }
+  function dibujar() {
+    var t = $('entrada').value, out = $('salida');
+    if (!t) { out.innerHTML = '<p class="vacio">Escribí o pegá algo arriba.</p>'; return; }
+    if (modo === 'cod') {
+      out.innerHTML = L.FORMATOS.map(function (f) { return bloque(f.nombre, f.codif(t), f.cs); }).join('');
+      return;
+    }
+    var adiv = L.adivinar(t), h = '';
+    if (adiv.length) h += adiv.map(function (a) { return bloque('Parece ' + a.formato, a.texto, null, 'bien'); }).join('');
+    else h += '<p class="vacio">No reconozco el formato a simple vista. Probá a mano con cada uno:</p>';
+    h += L.FORMATOS.map(function (f) {
+      var r = f.decod(t);
+      if (r.error) return '<div class="res"><h2>Como ' + esc(f.nombre) + '</h2><p class="error">' + esc(r.error) + '</p></div>';
+      return bloque('Como ' + f.nombre, r.texto, f.csDe);
+    }).join('');
+    out.innerHTML = h;
+  }
+  function poner(m) {
+    modo = m; $('mCod').setAttribute('aria-pressed', String(m === 'cod')); $('mDec').setAttribute('aria-pressed', String(m === 'dec'));
+    $('lblEntrada').textContent = m === 'cod' ? 'Texto a codificar' : 'Texto codificado (pegá lo que tengas)';
+    dibujar();
+  }
+  $('mCod').addEventListener('click', function () { poner('cod'); });
+  $('mDec').addEventListener('click', function () { poner('dec'); });
+  $('entrada').addEventListener('input', dibujar);
+  $('salida').addEventListener('click', function (e) {
+    var b = e.target.closest('.copiar'); if (!b) return;
+    var ok = function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 1500); };
+    try { navigator.clipboard.writeText(b.dataset.t).then(ok, function () { b.textContent = 'No se pudo copiar'; }); } catch (x) { b.textContent = 'No se pudo copiar'; }
+  });
+  dibujar();
+})();
+</script>
+</body>
+</html>

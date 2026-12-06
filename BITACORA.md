@@ -3,6 +3,7 @@
 Una entrada por noche, la más nueva arriba.
 
 ## 2026-12-06
+- **Codificaciones en criollo** (herramientas, nuevo, terminado): base64, base64url, hex, URL, HTML y escapes de JSON; codifica a los seis a la vez, decodifica adivinando el formato y da el C# de cada uno. Verif: 9 tests con `node --test` y e2e a 360 y 1280 px. No probado: contenido binario grande. Probar: https://fnguerrero.github.io/working-folder-auto/herramientas/codificaciones-en-criollo/
 - **JSON diff en criollo** (herramientas, nuevo, terminado): compara dos JSON y lista lo agregado, quitado y cambiado por ruta, con avisos (número como texto, null, espacios) y opción de ignorar el orden de las listas. Verif: 10 tests con `node --test` y e2e a 360 y 1280 px. No probado: JSON de varios MB. Probar: https://fnguerrero.github.io/working-folder-auto/herramientas/json-diff-en-criollo/
 - Sigo sin poder leer los issues (token de `github-personal` rechazado, sin `gh`): sin pedidos `noche` revisados ni ideas nuevas. Modo COMPLETO, semanal 15%.
 

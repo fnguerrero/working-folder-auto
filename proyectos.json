@@ -726,5 +726,19 @@
     "detalle": "Compara la respuesta de un endpoint antes y después de un cambio, o dos versiones de un appsettings. Marca agregados, quitados y cambiados por ruta, avisa si un número pasó a texto o a null y puede ignorar el orden de las listas.",
     "destacado": false,
     "actualizado": "2026-12-06"
+  },
+  {
+    "slug": "codificaciones-en-criollo",
+    "nombre": "Codificaciones en criollo",
+    "categoria": "herramientas",
+    "descripcion": "Base64, hexadecimal, URL, HTML y escapes de JSON en una pantalla: codificá, decodificá o pegá algo y te dice qué es, con el C# de cada uno.",
+    "estado": "terminado",
+    "probar": "herramientas/codificaciones-en-criollo/",
+    "desde": "2026-12-06",
+    "icono": "🔤",
+    "para": "devs",
+    "detalle": "Escribís un texto y ves los seis resultados a la vez, o pegás un aG9sYQ== o un %C3%B1 y la página adivina qué formato es. Si falla, explica por qué. Cada formato trae el C# equivalente.",
+    "destacado": false,
+    "actualizado": "2026-12-06"
   }
 ]
