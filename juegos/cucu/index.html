@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cucú</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%99%88%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:linear-gradient(#8fd3ff, #d9f3ff 60%, #9ed36a 60%, #6fae45); touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-family:system-ui,sans-serif; }
+  main { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3vmin; height:100%; height:100dvh; padding:3vmin; }
+  @media (orientation:landscape) { main { grid-template-columns:repeat(4,1fr); grid-template-rows:1fr; padding-block:12vmin; } }
+  button { position:relative; border:0; border-radius:8vmin; background:rgba(255,255,255,.35); overflow:hidden; cursor:pointer; min-width:0; min-height:0; container-type:size; }
+  .animal { position:absolute; inset:0; display:grid; place-items:center; font-size:62cqmin; line-height:1; transform:translateY(75%) scale(.4); opacity:0; transition:transform .35s cubic-bezier(.2,1.6,.4,1), opacity .2s; }
+  .nombre { position:absolute; left:0; right:0; bottom:4cqmin; text-align:center; font-size:12cqmin; font-weight:800; color:#2b3a1f; opacity:0; }
+  .mata { position:absolute; inset:0; display:grid; place-items:center; font-size:80cqmin; line-height:1; transition:transform .35s ease; }
+  button.abierto .animal { transform:none; opacity:1; }
+  button.abierto .nombre { opacity:1; }
+  button.abierto .mata { transform:translateY(82%) scale(.75); }
+  button.salta .animal { animation:salta .5s ease; }
+  @keyframes salta { 30% { transform:translateY(-8%) rotate(-8deg) scale(1.1); } 65% { transform:rotate(8deg); } }
+  @media (prefers-reduced-motion:reduce) { .animal, .mata { transition:none; } button.salta .animal { animation:none; } }
+</style>
+</head>
+<body>
+<main id="escena" aria-label="Cucú: tocá un arbusto"></main>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var mudo = q.has('mudo');
+  var ESPERA = Number(q.get('espera')) || 4500; // ms hasta que se vuelve a esconder
+
+  // notas: [frecuencia inicial, final, duración, desfase, tipo de onda]
+  var ANIMALES = [
+    { e: '🐶', n: 'perro', d: '¡Guau, guau!', s: [[520, 260, .12, 0, 'square'], [520, 260, .12, .2, 'square']] },
+    { e: '🐱', n: 'gato', d: '¡Miau!', s: [[650, 950, .2, 0, 'sawtooth'], [950, 560, .35, .2, 'sawtooth']] },
+    { e: '🐮', n: 'vaca', d: '¡Muuu!', s: [[150, 120, .8, 0, 'sawtooth']] },
+    { e: '🐸', n: 'sapo', d: '¡Croac, croac!', s: [[180, 420, .1, 0, 'square'], [180, 420, .1, .16, 'square']] },
+    { e: '🐥', n: 'pollito', d: '¡Pío, pío!', s: [[1800, 2400, .08, 0, 'sine'], [1800, 2400, .08, .15, 'sine'], [1800, 2400, .08, .3, 'sine']] },
+    { e: '🐷', n: 'chancho', d: '¡Oink, oink!', s: [[260, 140, .16, 0, 'sawtooth'], [300, 150, .16, .22, 'sawtooth']] },
+    { e: '🐑', n: 'oveja', d: '¡Beee!', s: [[420, 380, .15, 0, 'square'], [390, 360, .15, .15, 'square'], [380, 340, .25, .3, 'square']] },
+    { e: '🦁', n: 'león', d: '¡Grrr!', s: [[130, 70, .7, 0, 'sawtooth']] }
+  ];
+  var MATAS = ['🌳', '🌲', '🪴', '🌴'];
+  var audio = null;
+
+  function sonar(a) {
+    if (mudo) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var t0 = audio.currentTime + .02, fin = 0;
+      a.s.forEach(function (n) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = t0 + n[3];
+        o.type = n[4]; o.frequency.setValueAtTime(n[0], t); o.frequency.exponentialRampToValueAtTime(n[1], t + n[2]);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + n[2] + .02);
+        fin = Math.max(fin, n[3] + n[2]);
+      });
+      if (window.speechSynthesis) {
+        setTimeout(function () {
+          speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance('¡Cucú! ' + a.n + '. ' + a.d);
+          u.lang = 'es-AR'; u.rate = .9; u.pitch = 1.2; speechSynthesis.speak(u);
+        }, fin * 1000 + 100);
+      }
+    } catch (e) { /* sin audio sigue andando */ }
+  }
+
+  var bolsa = [];
+  function sacar() {
+    // No repite un animal que ya está a la vista.
+    var visibles = Array.prototype.map.call(document.querySelectorAll('button.abierto'), function (b) { return b.dataset.animal; });
+    for (var intento = 0; intento < 2; intento++) {
+      if (!bolsa.length) bolsa = ANIMALES.slice().sort(function () { return Math.random() - .5; });
+      for (var i = 0; i < bolsa.length; i++) if (visibles.indexOf(bolsa[i].n) === -1) return bolsa.splice(i, 1)[0];
+      bolsa = [];
+    }
+    return ANIMALES[0];
+  }
+
+  var escena = document.getElementById('escena');
+  MATAS.forEach(function (mata, i) {
+    var b = document.createElement('button'), reloj = null, actual = null;
+    b.type = 'button'; b.setAttribute('aria-label', 'Arbusto ' + (i + 1));
+    b.innerHTML = '<span class="animal"></span><span class="mata">' + mata + '</span><span class="nombre"></span>';
+    function tocar() {
+      if (!b.classList.contains('abierto')) {
+        actual = sacar();
+        b.dataset.animal = actual.n;
+        b.querySelector('.animal').textContent = actual.e;
+        b.querySelector('.nombre').textContent = actual.n.toUpperCase();
+        b.setAttribute('aria-label', actual.n);
+        b.classList.add('abierto');
+      }
+      b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta');
+      sonar(actual);
+      clearTimeout(reloj);
+      reloj = setTimeout(function () { b.classList.remove('abierto', 'salta'); b.setAttribute('aria-label', 'Arbusto ' + (i + 1)); }, ESPERA);
+    }
+    // pointerdown: responde al toque aunque el dedo se arrastre, y acepta varios dedos a la vez.
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); tocar(); });
+    b.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tocar(); } });
+    escena.appendChild(b);
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

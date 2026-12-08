@@ -740,5 +740,19 @@
     "detalle": "Escribís un texto y ves los seis resultados a la vez, o pegás un aG9sYQ== o un %C3%B1 y la página adivina qué formato es. Si falla, explica por qué. Cada formato trae el C# equivalente.",
     "destacado": false,
     "actualizado": "2026-12-06"
+  },
+  {
+    "slug": "cucu",
+    "nombre": "Cucú",
+    "categoria": "juegos",
+    "descripcion": "Tocás un arbusto y aparece un animal que hace su ruido y dice ¡Cucú!, para Valentín.",
+    "estado": "terminado",
+    "probar": "juegos/cucu/",
+    "desde": "2026-12-08",
+    "icono": "🙈",
+    "para": "1+",
+    "detalle": "Cuatro arbustos grandes que esconden ocho animales. Al tocar sale uno con su sonido y su nombre, y a los pocos segundos se vuelve a esconder. Sin puntaje ni forma de perder, y acepta varios dedos.",
+    "destacado": false,
+    "actualizado": "2026-12-08"
   }
 ]
