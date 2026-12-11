@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Aguinaldo y vacaciones</title>
+<style>
+  :root { --bg: #f4f6f8; --card: #fff; --fg: #1d242b; --muted: #627080; --line: #dde3e9; --accent: #1b6ec2; --accent-fg: #fff; --ok: #1f7a46; --mal: #b3402a; --suave: rgba(27,110,194,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg: #12171c; --card: #1b222a; --fg: #e8edf2; --muted: #98a6b5; --line: #2b3540; --accent: #6db0f2; --accent-fg: #0b1620; --ok: #6fd39a; --mal: #f28b74; --suave: rgba(109,176,242,.12); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  header, main { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 18px; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { padding-bottom: 32px; display: grid; gap: 14px; margin-top: 12px; }
+  @media (min-width: 800px) { main { grid-template-columns: 1fr 1fr; align-items: start; } .ancho { grid-column: 1 / -1; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+  .panel h2 { margin: 0 0 10px; font-size: 1rem; }
+  .campo { display: grid; gap: 2px; margin-bottom: 10px; }
+  .campo label { font-weight: 600; font-size: .9rem; }
+  .campo small, .nota { color: var(--muted); font-size: .85rem; }
+  input, select { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fila .campo { flex: 1 1 130px; }
+  .grande { font-size: 1.9rem; font-weight: 700; margin: 0 0 6px; }
+  .grande small { font-size: .9rem; font-weight: 400; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+  .aviso { padding: 10px; border-radius: 10px; background: var(--suave); margin-top: 8px; }
+  .mal { color: var(--mal); font-weight: 600; }
+  button { font: inherit; padding: 9px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg); cursor: pointer; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aguinaldo y vacaciones</h1>
+  <p>Con tu sueldo y tu fecha de ingreso, cuánto te corresponde de aguinaldo, cuántos días y cuánta plata de vacaciones, y una liquidación final básica si te vas.</p>
+</header>
+<main>
+  <section class="panel ancho">
+    <h2>Tus datos</h2>
+    <div class="fila">
+      <div class="campo"><label for="sueldo">Sueldo mensual bruto ($)</label><input id="sueldo" type="number" min="0" inputmode="decimal" value="1200000"><small>Remuneración normal y habitual, sin descuentos.</small></div>
+      <div class="campo"><label for="mejor">Mejor sueldo del semestre ($)</label><input id="mejor" type="number" min="0" inputmode="decimal" placeholder="Igual al sueldo"><small>Si no cargás nada, se usa el sueldo.</small></div>
+      <div class="campo"><label for="ingreso">Fecha de ingreso</label><input id="ingreso" type="date" value="2021-03-01"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <h2>Aguinaldo (SAC)</h2>
+    <div class="fila">
+      <div class="campo"><label for="anio">Año</label><input id="anio" type="number" min="1990" max="2100" value="2026"></div>
+      <div class="campo"><label for="semestre">Semestre</label><select id="semestre"><option value="1">1.º (enero a junio)</option><option value="2" selected>2.º (julio a diciembre)</option></select></div>
+    </div>
+    <p class="grande" id="sacMonto"></p>
+    <table id="sacDetalle"></table>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <h2>Vacaciones del año</h2>
+    <p class="grande" id="vacDias"></p>
+    <table id="vacDetalle"></table>
+    <div class="aviso" id="vacAviso" hidden></div>
+  </section>
+
+  <section class="panel ancho" aria-live="polite">
+    <h2>Si me voy: liquidación final básica</h2>
+    <div class="fila">
+      <div class="campo"><label for="egreso">Fecha de egreso (opcional)</label><input id="egreso" type="date"></div>
+      <div class="campo"><label for="tomadas">Días de vacaciones ya tomados ese año</label><input id="tomadas" type="number" min="0" inputmode="numeric" value="0"></div>
+    </div>
+    <div id="liqVacia" class="nota">Cargá la fecha de egreso para ver el cálculo.</div>
+    <div id="liq" hidden>
+      <p class="grande" id="liqTotal"></p>
+      <table id="liqDetalle"></table>
+      <div class="aviso" id="liqAviso" hidden></div>
+    </div>
+    <button id="copiar" type="button">Copiar resumen</button> <span class="nota" id="msg"></span>
+    <p class="nota">No incluye indemnización por despido, preaviso, integración del mes ni descuentos de ley (jubilación, obra social). Es una guía para chequear una liquidación, no reemplaza a un contador ni a un abogado laboralista. La página no guarda ni envía nada.</p>
+  </section>
+</main>
+<script src="logica.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var p = Haberes.pesos, f = Haberes.fechaCorta, texto = '';
+  function fila(a, b) { return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; }
+  function coma(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
+
+  function render() {
+    var sueldo = Number($('sueldo').value) || 0, mejor = Number($('mejor').value) || sueldo;
+    var ingreso = $('ingreso').value, anio = Number($('anio').value) || 0, sem = Number($('semestre').value);
+    var egreso = $('egreso').value, lineas = [];
+
+    var s = Haberes.aguinaldo({ anio: anio, semestre: sem, ingreso: ingreso, mejorRemuneracion: mejor });
+    $('sacMonto').innerHTML = p(s.monto) + ' <small>' + (s.completo ? 'aguinaldo completo' : 'proporcional') + '</small>';
+    $('sacDetalle').innerHTML = fila('Mejor sueldo del semestre', p(mejor)) + fila('Aguinaldo completo (50%)', p(s.aguinaldoCompleto)) +
+      fila('Días trabajados (sobre 180)', s.diasTrabajados > 180 ? '180 (semestre completo)' : String(s.diasTrabajados)) + fila('Se paga hasta el', f(s.fechaPago));
+    lineas.push('Aguinaldo ' + sem + '.º semestre ' + anio + ': ' + p(s.monto));
+
+    var v = Haberes.vacaciones({ anio: anio, ingreso: ingreso, sueldo: sueldo });
+    $('vacDias').innerHTML = v.dias + ' días <small>corridos en ' + anio + '</small>';
+    $('vacDetalle').innerHTML = fila('Valor del día (sueldo / 25)', p(v.valorDia)) + fila('Pago de las vacaciones', p(v.pago));
+    var va = $('vacAviso');
+    if (!ingreso) { va.hidden = false; va.textContent = 'Cargá la fecha de ingreso.'; }
+    else if (v.proporcionalPorMedioAnio) { va.hidden = false; va.textContent = 'Trabajaste menos de la mitad de los días hábiles de ' + anio + ': corresponde 1 día cada 20 trabajados (' + v.diasTrabajados + ' días hábiles), no los ' + v.antiguedadDias + ' por antigüedad.'; }
+    else { va.hidden = false; va.textContent = 'Por antigüedad al 31/12/' + anio + ' corresponden ' + v.antiguedadDias + ' días (14 hasta 5 años, 21 hasta 10, 28 hasta 20 y 35 más de 20).'; }
+    lineas.push('Vacaciones ' + anio + ': ' + v.dias + ' días, ' + p(v.pago));
+
+    var l = egreso ? Haberes.liquidacionFinal({ ingreso: ingreso, egreso: egreso, sueldo: sueldo, mejorRemuneracion: mejor, vacacionesTomadas: $('tomadas').value }) : null;
+    $('liq').hidden = !l; $('liqVacia').hidden = !!l;
+    if (l) {
+      $('liqTotal').innerHTML = p(l.total) + ' <small>bruto, aproximado</small>';
+      $('liqDetalle').innerHTML = fila('Días del mes trabajados (' + l.diasMes + ' de 30)', p(l.mes)) +
+        fila('SAC proporcional (' + l.sac.diasTrabajados + ' días de 180)', p(l.sac.monto)) +
+        fila('Vacaciones no gozadas (' + coma(l.vacacionesNoGozadas) + ' días)', p(l.vacaciones)) +
+        fila('SAC sobre esas vacaciones (1/12)', p(l.sacSobreVacaciones));
+      var la = $('liqAviso');
+      la.hidden = false;
+      la.textContent = l.excedeTomadas ? 'Ya tomaste más vacaciones de las proporcionales (' + coma(l.vacacionesProporcionales) + ' días): no hay nada para pagar por ese rubro.' : 'Proporcionales del año: ' + l.vacacionesCorresponden + ' días × ' + l.diasAnio + '/365 = ' + coma(l.vacacionesProporcionales) + ' días, menos los ' + l.vacacionesTomadas + ' tomados.';
+      lineas.push('Liquidación final al ' + f(egreso) + ': ' + p(l.total));
+    }
+    texto = lineas.join('\n');
+  }
+
+  ['sueldo', 'mejor', 'ingreso', 'anio', 'semestre', 'egreso', 'tomadas'].forEach(function (i) { $(i).addEventListener('input', render); });
+  $('copiar').addEventListener('click', function () {
+    var ok = function () { $('msg').textContent = 'Copiado.'; };
+    try { navigator.clipboard.writeText(texto).then(ok, function () { $('msg').textContent = 'No se pudo copiar.'; }); }
+    catch (x) { $('msg').textContent = 'No se pudo copiar.'; }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
