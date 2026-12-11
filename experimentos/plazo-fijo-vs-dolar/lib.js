@@ -113,15 +113,14 @@
     for (const [m, v] of sanLuis) if (m >= '2007-01' && m <= '2012-07') referencia.set(m, v);
     for (const [m, v] of caba) if (m <= '2016-12') referencia.set(m, v);
     for (const [m, v] of nacional) if (m >= '2017-01') referencia.set(m, v);
-    // Blue del repo (desde 2019); lo que carga el usuario sólo llena los meses que faltan.
+    // Blue del repo; lo que carga el usuario sólo llena los meses que faltan.
     const blue = mapa(csv.blue || 'mes,blue', 'blue');
-    const propio = !!(carga && carga.blue && carga.blue.size);
-    if (propio) for (const [m, v] of carga.blue) if (!blue.has(m)) blue.set(m, v);
+    if (carga && carga.blue) for (const [m, v] of carga.blue) if (!blue.has(m)) blue.set(m, v);
     // Lo que carga el usuario sólo llena huecos; nunca pisa la serie del repo.
     if (carga && carga.alt) for (const [m, v] of carga.alt) if (!referencia.has(m)) referencia.set(m, v);
     const comunes = [...pf.keys()].filter((m) => oficial.has(m)).sort();
     return {
-      pf, dolar: oficial, blue, blueEnVentanas: propio, inflacion: { referencia, indec },
+      pf, dolar: oficial, blue, inflacion: { referencia, indec },
       desde: comunes[0], hasta: comunes[comunes.length - 1], meses: comunes,
     };
   }
@@ -199,11 +198,6 @@
     return datos.blue.size ? ['pf', 'dolar', 'blue', 'nada'] : ['pf', 'dolar', 'nada'];
   }
 
-  /* El blue del repo arranca en 2019: entra en las ventanas sólo si el usuario cargó el suyo, para no recortar las anteriores. */
-  function paraVentanas(datos) {
-    return disponibles(datos).filter((e) => e !== 'blue' || datos.blueEnVentanas);
-  }
-
   function simular(datos, p) {
     const monto = p.monto;
     if (!(monto > 0)) return { error: 'El monto tiene que ser mayor que cero.' };
@@ -246,7 +240,7 @@
   /* Todas las ventanas de n meses: quién ganó (en pesos nominales) y por cuánto sobre el segundo. */
   function ventanas(datos, n, opciones) {
     const op = opciones || {};
-    const nombres = op.estrategias || paraVentanas(datos);
+    const nombres = op.estrategias || disponibles(datos);
     const inflacion = datos.inflacion[op.inflacion || 'referencia'];
     const out = [];
     for (const desde of datos.meses) {
@@ -305,7 +299,7 @@
 
   const api = {
     DIAS, aNum, aMes, sumar, leerNumero, parseCSV, mapa, variaciones, leerCargaUsuario, armarDatos,
-    factorPrecios, huecos, ultimoMes, curva, disponibles, paraVentanas, simular, ventanas, resumen, rachas,
+    factorPrecios, huecos, ultimoMes, curva, disponibles, simular, ventanas, resumen, rachas,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.PF = api;

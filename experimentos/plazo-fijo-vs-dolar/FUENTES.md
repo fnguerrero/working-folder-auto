@@ -8,7 +8,7 @@ Todo se leyó el **2026-11-26** en publicaciones oficiales, con una herramienta 
 |---|---|---|---|
 | `datos/plazo_fijo.csv` | Tasa de plazo fijo de 30 a 59 días, % nominal anual, promedio mensual (BCRA) | 2004-01 a 2026-09 | [datos.gob.ar, serie `89.1_TIPF35D_0_0_35`](https://apis.datos.gob.ar/series/api/series/?ids=89.1_TIPF35D_0_0_35&start_date=2004-01-01&format=json) |
 | `datos/dolar.csv` (`oficial`) | Dólar mayorista de referencia, Com. "A" 3500 (BCRA), promedio mensual | 2004-01 a 2026-09 | [datos.gob.ar, serie `168.1_T_CAMBI500_D_0_0_17`](https://apis.datos.gob.ar/series/api/series/?ids=168.1_T_CAMBI500_D_0_0_17&collapse=month&collapse_aggregation=avg&start_date=2004-01-01&format=json) |
-| `datos/blue.csv` | Dólar blue, venta, promedio mensual de los días publicados. **Fuente privada**, valores redondeados a pesos enteros | 2019-01 a 2026-09 | [Bluelytics, `evolution.json`](https://api.bluelytics.com.ar/v2/evolution.json), bajado el 2026-11-28 |
+| `datos/blue.csv` | Dólar blue, venta, promedio mensual de los días publicados, con dos decimales. **Fuente privada** | 2004-01 a 2026-09 | [Ámbito, histórico del dólar informal](https://mercados.ambito.com/dolar/informal/historico-general/01-01-2004/31-12-2004) (se pide por año), leído el 2026-12-11 |
 | `datos/inflacion_indec.csv` | Inflación mensual que publica el BCRA (cifras del INDEC), % con un decimal | 2004-01 a 2026-10 | [API BCRA v4.0, variable 27](https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/27?desde=2004-01-01&hasta=2026-10-31&limit=400) |
 | `datos/ipc_san_luis.csv` | IPC de la provincia de San Luis, nivel general (índice, base 2003 = 100), Dirección Provincial de Estadística y Censos | 2006-12 a 2012-12 (se usa 2007-01 a 2012-07) | [datos.gob.ar, serie `197.1_NIVEL_GENERAL_2014_0_13`](https://apis.datos.gob.ar/series/api/series/?ids=197.1_NIVEL_GENERAL_2014_0_13&start_date=2006-12-01&end_date=2012-12-01&limit=100&format=json), leída el 2026-11-27 |
 | `datos/ipc_caba.csv` | IPC Ciudad de Buenos Aires, nivel general (índice), IDECBA | 2012-07 a 2016-12 | [datos.gob.ar, serie `193.1_NIVEL_GENERAL_JULI_0_13`](https://apis.datos.gob.ar/series/api/series/?ids=193.1_NIVEL_GENERAL_JULI_0_13&end_date=2016-12-31&limit=60&format=json) |
@@ -29,10 +29,8 @@ El tramo de San Luis es el de **una sola provincia**, no un índice nacional: se
 
 ## Lo que falta
 
-1. **Dólar blue anterior a 2019.** No hay publicación oficial. Bluelytics y [argentinadatos](https://api.argentinadatos.com/v1/cotizaciones/dolares/blue) empiezan en 2011, pero redondean a pesos enteros: en 2011 figura en 4 y 5, y cada salto de redondeo parece una suba de 25 %. Por eso se incluye recién desde 2019. Como el blue arranca ahí, no entra en la comparación por ventanas.
+1. **Segunda fuente del blue de 2004 a 2010.**
 2. **Octubre de 2026** en tasa y dólar: las series mensuales usadas llegaban hasta septiembre.
-
-Para completar el blue anterior a 2019 desde la página: CSV con `mes,dolar_blue` (ver `datos/ejemplo-INVENTADO.csv`, cuyos valores **son inventados**).
 
 ## Cotejos (se repiten con `node --test`)
 
@@ -43,7 +41,7 @@ Para completar el blue anterior a 2019 desde la página: CSV con `mes,dolar_blue
 | Tasa, 268 meses | [serie `174.1_T_INTERD_0_0_41`](https://apis.datos.gob.ar/series/api/series/?ids=174.1_T_INTERD_0_0_41&start_date=2004-01-01&limit=300&format=json) | Iguales hasta 2009-06. Después difieren: máximo 8,4 % relativo (2011-11). Son dos compilaciones; con cualquiera de las dos, el ganador de las ventanas de 12 meses comparables (256) es el mismo |
 | Tasa, enero 2014 y septiembre 2026 | [API BCRA, variable 12](https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/12?desde=2026-09-01&hasta=2026-09-30) (depósitos a 30 días, otra definición) | A menos de 5 % (2 % y 4,1 %) |
 | INDEC 2004-2006 | [serie `96.3_INGV_2008_M_20`](https://apis.datos.gob.ar/series/api/series/?ids=96.3_INGV_2008_M_20&start_date=2004-01-01&end_date=2006-12-31&format=json) | Coinciden al redondeo de un decimal |
-| Blue, 93 meses | argentinadatos, mismo promedio (`datos/cotejo/blue_argentinadatos.csv`) | A menos de 3 % en todos los meses; la mayor diferencia es 2023-10 (2,79 %). No se sabe si las dos fuentes son independientes |
+| Blue, 189 meses (2011-01 a 2026-09) | argentinadatos, mismo promedio (`datos/cotejo/blue_argentinadatos.csv`) | Desde 2013, a menos de 3,5 % en todos los meses; 2012 hasta 6,2 %; 2011 hasta 11 % porque argentinadatos redondea a pesos enteros. De 2004 a 2010 no hay segunda fuente: solo se vio que va entre 0 y 3 % arriba del oficial, como se espera sin cepo |
 | IPC San Luis, 72 meses | La misma serie pedida como variación porcentual (`datos/cotejo/ipc_san_luis_var.csv`) | Coinciden. Detecta errores de transcripción, no es una segunda fuente |
 | IPC CABA | La misma serie pedida como variación porcentual | Coinciden. Detecta errores de transcripción, no es una segunda fuente |
 | IPC nacional 2017-2026 | API BCRA, variable 27 | Coinciden al redondeo salvo **2017-01 (1,59 vs 1,3), 02 (2,07 vs 2,5), 04 (2,66 vs 2,6) y 05 (1,43 vs 1,3)**. La causa no se verificó; la referencia usa el índice nacional |

@@ -4,11 +4,9 @@ Comparador histórico argentino: "si en tal mes ponía $100.000 en plazo fijo, e
 
 **Probar:** https://fnguerrero.github.io/working-folder-auto/experimentos/plazo-fijo-vs-dolar/ (o abrir `index.html` en local).
 
-## Estado: en curso
+## Estado: terminado
 
-Funciona con datos oficiales de 2004-01 a 2026-09; la inflación de 2007-01 a 2012-07 es el IPC de San Luis. El dólar blue está desde 2019 (fuente privada, redondeado a pesos enteros). Falta:
-
-- Dólar blue de 2004 a 2018. Se puede cargar en la página con un CSV propio. Detalle en [FUENTES.md](FUENTES.md).
+Datos de 2004-01 a 2026-09; la inflación de 2007-01 a 2012-07 es el IPC de San Luis. El dólar blue cubre todo el período con una fuente privada (Ámbito). De 2004 a 2010 no tiene segunda fuente. Detalle en [FUENTES.md](FUENTES.md).
 
 ## Qué tiene
 
@@ -23,7 +21,7 @@ Funciona con datos oficiales de 2004-01 a 2026-09; la inflación de 2007-01 a 20
 |---|---|
 | `datos/*.csv` | Series, una fila por mes con su fuente |
 | `datos/cotejo/` | Segundas lecturas para controlar la transcripción |
-| `datos/ejemplo-INVENTADO.csv` | Formato de carga. **Valores inventados** |
+| `datos/ejemplo-INVENTADO.csv` | Ejemplo para las pruebas de carga. **Valores inventados** |
 | `lib.js` | Las cuentas (navegador y Node) |
 | `actualizar.js` | Agrega meses desde un CSV de la fuente y regenera `datos.js` |
 | `datos.js` | Generado: permite abrir la página sin servidor |
@@ -42,7 +40,7 @@ Funciona con datos oficiales de 2004-01 a 2026-09; la inflación de 2007-01 a 20
 node --test
 ```
 
-Cubren las cuentas, la carga de CSV, `actualizar.js`, la integridad de las series y los cotejos.
+Cubren las cuentas, la lectura de CSV, `actualizar.js`, la integridad de las series y los cotejos.
 
 Probado además en Edge sin ventana a 360 px y 1280 px.
 

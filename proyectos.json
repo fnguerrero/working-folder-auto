@@ -661,15 +661,15 @@
     "slug": "plazo-fijo-vs-dolar",
     "nombre": "Plazo fijo, dólar o inflación",
     "categoria": "experimentos",
-    "descripcion": "Comparador histórico desde 2004: plazo fijo, dólar oficial y pesos quietos contra la inflación, con gráfico y ventanas.",
-    "estado": "en curso",
+    "descripcion": "Comparador histórico desde 2004: plazo fijo, dólar oficial, blue y pesos quietos contra la inflación, con gráfico y ventanas.",
+    "estado": "terminado",
     "probar": "experimentos/plazo-fijo-vs-dolar/",
     "desde": "2026-11-26",
     "icono": "💵",
     "para": "todos",
-    "detalle": "Elegís mes de entrada, de salida y monto, y ves cuánto tenías en cada opción, con datos oficiales; de 2007 a mediados de 2012 la inflación es la de San Luis. El dólar blue está desde 2019. No es asesoramiento financiero.",
+    "detalle": "Elegís mes de entrada, de salida y monto, y ves cuánto tenías en cada opción, con datos oficiales; de 2007 a mediados de 2012 la inflación es la de San Luis. Incluye el dólar blue (fuente privada) en todo el período. No es asesoramiento financiero.",
     "destacado": false,
-    "actualizado": "2026-11-28"
+    "actualizado": "2026-12-11"
   },
   {
     "slug": "async-con-cronometro",

@@ -125,14 +125,15 @@ test('la serie de referencia no tiene huecos y usa San Luis de 2007-01 a 2012-07
 /* Mismos datos sin San Luis: sirve para probar cómo se comporta la cuenta cuando falta inflación. */
 const sinSanLuis = PF.armarDatos({ ...csv, ipcSanLuis: 'mes,indice\n' });
 
-test('el blue del repo va de 2019-01 a 2026-09, coincide con la segunda fuente y no entra en las ventanas', () => {
+test('el blue del repo va de 2004-01 a 2026-09 sin huecos y coincide con la segunda fuente', () => {
   const meses = [...datos.blue.keys()].sort();
-  assert.equal(meses.length, 93);
-  assert.equal(meses[0], '2019-01');
-  meses.forEach((m, i) => assert.equal(m, PF.sumar('2019-01', i)));
-  for (const f of PF.parseCSV(leer('cotejo/blue_argentinadatos.csv')).filas) cerca(datos.blue.get(f.mes) / Number(f.blue), 1, 0.03);
-  assert.deepEqual(PF.paraVentanas(datos), ['pf', 'dolar', 'nada']);
-  assert.equal(PF.ventanas(datos, 12).length, 261);
+  assert.equal(meses.length, 273);
+  meses.forEach((m, i) => assert.equal(m, PF.sumar('2004-01', i)));
+  // argentinadatos redondea a pesos enteros: con el blue en 4 pesos eso es hasta 12 %.
+  const tope = (m) => (m < '2012-01' ? 0.12 : m < '2013-01' ? 0.07 : 0.035);
+  const filas = PF.parseCSV(leer('cotejo/blue_argentinadatos.csv')).filas;
+  assert.equal(filas.length, 189);
+  for (const f of filas) cerca(datos.blue.get(f.mes) / Number(f.blue), 1, tope(f.mes));
   assert.deepEqual(PF.disponibles(datos), ['pf', 'dolar', 'blue', 'nada']);
 });
 
@@ -213,9 +214,9 @@ test('ventanas, resumen y rachas', () => {
 test('las cifras del ANALISIS.md salen del código', () => {
   const r = PF.resumen(PF.ventanas(datos, 12));
   assert.equal(r.total, 261);
-  assert.deepEqual(r.ganadas, { pf: 145, dolar: 116 });
+  assert.deepEqual(r.ganadas, { pf: 114, blue: 80, dolar: 67 });
   const s = PF.simular(datos, { desde: '2019-12', hasta: '2026-09', monto: 100000 });
-  assert.deepEqual(s.resultados.map((x) => Math.round(x.nominal)), [2147925, 2528046, 2133953, 100000]);
+  assert.deepEqual(s.resultados.map((x) => Math.round(x.nominal)), [2147925, 2528046, 2143135, 100000]);
 });
 
 /* ---------- carga y actualización ---------- */
@@ -228,10 +229,11 @@ test('números en formato argentino', () => {
 });
 
 test('carga del usuario: acepta punto y coma, y no pisa la serie de referencia', () => {
-  const c = PF.leerCargaUsuario('mes;dolar_blue;inflacion_alt_pct\n2007-01;3,5;2\n2020-01;80;99\n');
+  const c = PF.leerCargaUsuario('mes;dolar_blue;inflacion_alt_pct\n2003-12;3,5;2\n2007-01;9;2\n2020-01;80;99\n');
   assert.deepEqual(c.errores, []);
   const d = PF.armarDatos({ ...csv, ipcSanLuis: 'mes,indice\n' }, c);
-  assert.equal(d.blue.get('2007-01'), 3.5);
+  assert.equal(d.blue.get('2003-12'), 3.5);
+  assert.equal(d.blue.get('2007-01'), datos.blue.get('2007-01'));
   assert.equal(d.inflacion.referencia.get('2007-01'), 2);
   assert.equal(d.inflacion.referencia.get('2020-01'), datos.inflacion.referencia.get('2020-01'));
   assert.deepEqual(PF.disponibles(d), ['pf', 'dolar', 'blue', 'nada']);

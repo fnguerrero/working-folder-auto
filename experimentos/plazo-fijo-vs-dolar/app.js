@@ -3,13 +3,11 @@
   'use strict';
   const PF = window.PF;
   const $ = (id) => document.getElementById(id);
-  const CLAVE = 'plazo-fijo-vs-dolar:csv';
   const NOMBRES = { pf: 'Plazo fijo', dolar: 'Dólar oficial', blue: 'Dólar blue', nada: 'Pesos quietos', mezcla: 'Mezcla', empate: 'Empate' };
   const TRAZO = { pf: '', dolar: '7 3', blue: '2 3', nada: '10 4 2 4', mezcla: '4 2' };
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
   let datos;
-  let carga = null;
   let sim = null;
   let marcado = 0;
 
@@ -49,7 +47,7 @@
       mezcla: {
         pf: Math.max(0, Number($('mPf').value) || 0),
         dolar: Math.max(0, Number($('mDolar').value) || 0),
-        blue: datos.blue.size ? Math.max(0, Number($('mBlue').value) || 0) : 0,
+        blue: Math.max(0, Number($('mBlue').value) || 0),
         nada: Math.max(0, Number($('mNada').value) || 0),
       },
     };
@@ -81,7 +79,7 @@
     for (const r of validos.concat(sim.resultados.filter((x) => x.sinDato))) {
       const t = el('div', { class: 'tarjeta', style: color(r.estrategia), 'data-estrategia': r.estrategia }, el('h3', {}, NOMBRES[r.estrategia]));
       if (r.sinDato) t.append(el('p', { class: 'suave' }, r.estrategia === 'mezcla' && suma === 0 ? 'Poné algún porcentaje.'
-        : r.estrategia === 'blue' ? 'Faltan datos en ese período: el blue incluido arranca en enero de 2019.' : 'Faltan datos en ese período.'));
+        : 'Faltan datos en ese período.'));
       else {
         t.append(
           el('b', {}, pesos(r.nominal)),
@@ -173,7 +171,7 @@
     const p = parametros();
     const lista = PF.ventanas(datos, n, { renovacion: p.renovacion, inflacion: p.inflacion });
     const r = PF.resumen(lista);
-    const nombres = PF.paraVentanas(datos);
+    const nombres = PF.disponibles(datos);
     const cont = $('resumen');
     cont.textContent = '';
     $('porDecada').textContent = '';
@@ -189,10 +187,6 @@
       lineas.append(el('li', {}, rotulo(e), t));
     }
     cont.append(barra, lineas);
-    cont.append(el('p', { class: 'suave' }, datos.blueEnVentanas
-      ? 'Con tu blue cargado, solo cuentan las ventanas que tienen blue al entrar y en todos los meses.'
-      : 'Acá no entra el blue: su serie arranca en 2019 y recortaría las ventanas anteriores.'));
-
     const decadas = [['2004-2009', '2004', '2009'], ['2010-2019', '2010', '2019'], ['2020 en adelante', '2020', '9999']];
     const tabla = $('porDecada');
     tabla.append(celdas('th', ['Entrada en', 'Ventanas', ...nombres.map((e) => NOMBRES[e])]));
@@ -212,44 +206,8 @@
     }
   }
 
-  function rearmar() {
-    datos = PF.armarDatos(window.DATOS, carga);
-    const hayBlue = datos.blue.size > 0;
-    $('campoBlue').hidden = !hayBlue;
-    $('quitar').hidden = !carga;
-    $('avisoInventado').hidden = !(carga && carga.inventado);
-    pintarSimulador();
-    pintarVentanas();
-  }
-
-  function guardar(texto) {
-    try {
-      if (texto === null) localStorage.removeItem(CLAVE);
-      else localStorage.setItem(CLAVE, texto);
-      return true;
-    } catch (e) { return false; }
-  }
-
-  function cargarTexto(texto) {
-    const r = PF.leerCargaUsuario(texto);
-    const estado = $('estadoCarga');
-    estado.textContent = '';
-    if (r.errores.length) {
-      estado.append(aviso('No cargué nada. ' + r.errores.slice(0, 5).join(' ') + (r.errores.length > 5 ? ` (y ${r.errores.length - 5} errores más)` : '')));
-      return;
-    }
-    carga = r;
-    const guardado = guardar(texto);
-    estado.append(el('p', {}, `Cargado${r.inventado ? ' (ejemplo INVENTADO)' : ''}: ${r.blue.size} meses de blue.` + (guardado ? '' : ' No se pudo guardar: se pierde al cerrar.')));
-    rearmar();
-  }
-
   function iniciar() {
-    try {
-      const previo = localStorage.getItem(CLAVE);
-      if (previo) { const r = PF.leerCargaUsuario(previo); if (!r.errores.length) carga = r; }
-    } catch (e) { /* sin almacenamiento: se sigue igual */ }
-    datos = PF.armarDatos(window.DATOS, carga);
+    datos = PF.armarDatos(window.DATOS);
     for (const id of ['desde', 'hasta']) { $(id).min = datos.desde; $(id).max = datos.hasta; }
     $('desde').value = '2019-01';
     $('hasta').value = datos.hasta;
@@ -278,22 +236,10 @@
       ev.preventDefault();
       marcar(marcado + paso);
     });
-    $('archivo').addEventListener('change', async (ev) => {
-      const f = ev.target.files[0];
-      if (f) cargarTexto(await f.text());
-      ev.target.value = '';
-    });
-    $('ejemplo').addEventListener('click', () => cargarTexto(window.DATOS.ejemplo));
-    $('quitar').addEventListener('click', () => {
-      carga = null;
-      guardar(null);
-      $('mBlue').value = 0;
-      $('estadoCarga').textContent = 'Datos quitados.';
-      rearmar();
-    });
     let espera;
     window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(pintarGrafico, 120); });
-    rearmar();
+    pintarSimulador();
+    pintarVentanas();
   }
 
   iniciar();

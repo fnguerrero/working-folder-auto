@@ -2,6 +2,10 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-11 (de día)
+- **Plazo fijo, dólar o inflación** (experimentos, terminado): el dólar blue ahora va de 2004 a 2026 (Ámbito, dos decimales) y entra en las ventanas; en 10 años gana el blue en 118 de 153. Se sacó la carga de CSV de la página. Verif: 26 tests y navegador. Probar: https://fnguerrero.github.io/working-folder-auto/experimentos/plazo-fijo-vs-dolar/
+- La carpeta suelta `apps/aguinaldo-y-vacaciones` (duplicado descartado) pasó a `_archivo/apps/`.
+
 ## 2026-12-11
 - Noche liviana por consumo (semanal 10% cerca del ritmo, 11%): sin pedidos `noche` en working-folder-auto ni en azarium (mirado por la web pública), no se trabajó nada.
 - Sin revisar: pedidos de multimarket (repo privado; la credencial del conector `github-personal` sigue rechazada y no hay `gh`; renovar el token).
