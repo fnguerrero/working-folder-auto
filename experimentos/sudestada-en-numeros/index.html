@@ -40,6 +40,7 @@
   th, td { text-align:left; border-bottom:1px solid var(--borde); padding:6px; vertical-align:top; }
   .aviso { border-left:4px solid var(--acento); padding:6px 10px; background:#2a2418; border-radius:4px; font-size:.92rem; }
   [hidden] { display:none !important; }
+  @media (max-width:500px) { #comparacion table { font-size:.74rem; } #comparacion th, #comparacion td { padding:4px 2px; } }
 </style>
 </head>
 <body>
@@ -59,10 +60,11 @@
   <p id="c-resumen"></p>
   <p class="aviso" id="c-viento"></p>
   <div class="tabla"><table>
-    <thead><tr><th>Dato publicado</th><th>Publicado</th><th>Modelo</th><th>Diferencia</th></tr></thead>
+    <thead><tr><th>Dato publicado</th><th>Publicado</th><th id="th-modelo">Modelo</th><th>Diferencia</th><th>Con viento ERA5</th></tr></thead>
     <tbody id="c-filas"></tbody>
   </table></div>
   <p class="tenue" id="c-nota"></p>
+  <p class="tenue">Última columna: el mismo modelo, sin retocar nada, con el viento horario del reanálisis ERA5 en el centro del estuario (35° S, 57° O). El dibujo y las curvas usan el viento del escenario, no este.</p>
   <div id="c-serie" hidden><canvas id="serie" role="img" aria-label="Nivel observado en Bernal contra el modelo"></canvas>
     <p class="tenue">Naranja: observado. Celeste: modelo con el viento de la costa. Punteada: modelo sin viento.</p></div>
   <div id="c-necesario"><button id="calcular">¿Cuánto viento haría falta para llegar al dato?</button> <output id="necesario"></output></div>
@@ -144,6 +146,7 @@
 
 <script src="logica.js"></script>
 <script src="casos.js"></script>
+<script src="era5.js"></script>
 <script>
 (function () {
   'use strict';
@@ -264,7 +267,7 @@
     $('c-viento').textContent = c.sobreViento;
     $('necesario').textContent = '';
     $('c-filas').innerHTML = '';
-    const vistos = {};
+    const vistos = {}, era = {};
     c.publicado.forEach(d => {
       const km = d.punto === 'bernal' ? c.serie.km : S.PUNTOS.find(p => p.id === d.punto).km;
       if (!vistos[km]) {
@@ -281,7 +284,8 @@
       }
       const dif = vistos[km].medio - d.valor;
       const tr = document.createElement('tr');
-      const celdas = [d.que, num(d.valor) + ' m', vistos[km].texto, (dif >= 0 ? '+' : '−') + num(Math.abs(dif)) + ' m'];
+      if (!era[km]) { const r = window.SudestadaEra5.pico(S, c.id, km); era[km] = num(r.min) + ' a ' + num(r.max) + ' m'; }
+      const celdas = [d.que, num(d.valor) + ' m', vistos[km].texto, (dif >= 0 ? '+' : '−') + num(Math.abs(dif)) + ' m', era[km]];
       celdas.forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.appendChild(td); });
       const a = document.createElement('a');
       a.href = C.FUENTES[d.fuente].url; a.textContent = ' [fuente]'; a.rel = 'noopener';

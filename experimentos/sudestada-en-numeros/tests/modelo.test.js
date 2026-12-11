@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const S = require('../logica.js');
 const C = require('../casos.js');
+const E = require('../era5.js');
 
 const cerca = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} ${a} vs ${b} (tol ${tol})`);
 /* Canal rectangular uniforme para comparar contra soluciones conocidas. */
@@ -152,4 +153,13 @@ test('2013: el modelo con el viento de la costa se queda corto (limitación cono
   const s = C.CASOS.find(c => c.id === '2013').serie;
   const r = S.simular({ horas: 105, viento: S.vientoSerie(s.vel, s.dir), marea: { pleamar: 4 }, puntos: [{ id: 'b', km: s.km }] });
   assert.ok(S.maximo(r.niveles.b, r.t, 66, 84).valor < 2.91 - 0.8);
+});
+
+test('con viento ERA5: 2013 se acerca, 1989 y 2014 quedan algo cortos y 2023 muy corto', () => {
+  for (const w of Object.values(E.SERIES)) assert.strictEqual(w.vel.length, w.dir.length);
+  const medio = (id, km) => E.pico(S, id, km, 4).medio;
+  cerca(medio('2013', 265), 2.91, 0.4, '2013');
+  cerca(medio('1989', 280), 4.06, 0.8, '1989');
+  cerca(medio('2014', 306), 3.40, 0.6, '2014');
+  assert.ok(medio('2023', 280) < 3.62 - 0.9, '2023 (limitación conocida)');
 });

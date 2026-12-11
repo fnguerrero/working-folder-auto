@@ -627,7 +627,7 @@
     "para": "todos",
     "detalle": "Un simulador del estuario en una dimensión con mapa animado y curvas en cuatro puntos. Compara crecidas con datos publicados y cuenta sin vueltas dónde el modelo se equivoca.",
     "destacado": false,
-    "actualizado": "2026-11-25"
+    "actualizado": "2026-12-11"
   },
   {
     "slug": "newtonsoft-a-system-text-json",

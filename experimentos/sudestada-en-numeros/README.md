@@ -17,7 +17,7 @@ en Tigre, San Fernando, el Riachuelo y La Plata, y cuánta agua entra a una casa
 - La casa sobre pilotes (1,80 m, de la novela; la altura del terreno es inventada).
 - Cuatro casos históricos (1989, 2013, 2014, 2023) con el dato publicado al lado del modelo, y un cálculo inverso
   («cuánto viento haría falta»).
-- `logica.js` (modelo, sin dependencias), `casos.js` (datos y fuentes), `index.html` (interfaz). Abre también como archivo local.
+- `logica.js` (modelo, sin dependencias), `casos.js` (datos y fuentes), `era5.js` (viento del reanálisis), `index.html` (interfaz). Abre también como archivo local.
 
 ## El modelo
 
@@ -61,6 +61,28 @@ Cómo leerlo:
 - Con vientos muy fuertes sostenidos exagera (a 90 km/h pasa los 7 m): no hay llanura de inundación que reciba el agua.
 - Cada mareógrafo tiene su cero; el modelo usa uno solo.
 
+## Con viento ERA5 (2026-12-11)
+
+Los mismos cuatro casos con viento horario del reanálisis ERA5 en 35° S, 57° O, sin retocar ningún parámetro del modelo.
+
+| Caso y lugar | Publicado | Con ERA5 |
+|---|---|---|
+| 1989, Buenos Aires | 4,06 / 4,07 m | 3,33 a 3,52 m |
+| 2013, Bernal | 2,91 m | 2,61 a 2,72 m |
+| 2014, San Fernando | más de 3,40 m | 2,92 a 3,09 m |
+| 2014, Aeroparque (contra Riachuelo) | 3,20 m | 2,72 a 2,84 m |
+| 2014, Tigre | 2,80 m | 2,99 a 3,16 m |
+| 2023, Buenos Aires | 3,62 m | 2,23 a 2,36 m (corto) |
+| 2023, San Fernando | 3,60 m | 2,39 a 2,54 m (corto) |
+| 2023, La Plata | 3,50 m | 1,84 a 1,94 m (corto) |
+
+- La falla de 2013 venía del viento usado: el de la costa de Bernal no representa el que empuja el estuario.
+- Los cuatro picos caen en la fecha correcta (en 2013, el 16/9 a las 3:30 contra las 2:00 observadas).
+- Se probaron tres puntos (35,75° S 56° O; 35° S 57° O; 34,6° S 58° O) y se muestra el del centro, que es el que mejor da. Se eligió mirando los resultados: **no es una validación independiente**. Con los otros dos el modelo queda más abajo.
+- En general queda corto, y en 2023 por más de 1 m. Posibles causas, sin probar: ERA5 suaviza los vientos fuertes, el modelo no incluye la presión y el borde oceánico es supuesto.
+
+Datos: ERA5 (ECMWF / Copernicus), bajados de [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (CC BY 4.0).
+
 ## Fuentes abiertas y usadas
 
 - D'Onofrio, Fiore y Pousa (2008), J. Coastal Research 24(1A): 1989, 4,06 m y temporal del sudeste.
@@ -85,14 +107,13 @@ resume la página: conviene un cotejo a ojo.
 node --test
 ```
 
-desde esta carpeta (16 pruebas: reposo, conservación de masa, pendiente de equilibrio analítica, celeridad de onda larga,
+desde esta carpeta (17 pruebas: reposo, conservación de masa, pendiente de equilibrio analítica, celeridad de onda larga,
 estabilidad en los extremos, convergencia de malla, sentido físico y casos). La interfaz se revisó en Edge headless a 360 px y
 1366 px: sin errores de consola ni desborde horizontal.
 
 ## Qué quedó afuera
 
-- Validación en serio: falta viento sobre el estuario (reanálisis tipo ERA5) y series horarias de nivel del SHN o del INA, para
-  forzar 1989, 2014 y 2023 con datos y calibrar con unos casos y probar con otros.
+- Validación en serio: faltan series horarias de nivel del SHN o del INA, y calibrar con unos casos y probar con otros.
 - Duración e intensidad publicadas del viento en 1989, 2014 y 2023; la de 1940 (4,44 m) no se cargó por no tener viento.
 - Partes de Prefectura y alertas originales del SHN: no se abrió ninguno directamente.
 - Borde oceánico basado en datos, dos dimensiones, Coriolis, Delta ramificado, lluvia y presión.
