@@ -2,6 +2,10 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-11
+- Noche liviana por consumo (semanal 10% cerca del ritmo, 11%): sin pedidos `noche` en working-folder-auto ni en azarium (mirado por la web pública), no se trabajó nada.
+- Sin revisar: pedidos de multimarket (repo privado; la credencial del conector `github-personal` sigue rechazada y no hay `gh`; renovar el token).
+
 ## 2026-12-08
 - **Cucú** (juegos, nuevo, terminado): para Valentín; tocás un arbusto y sale uno de ocho animales con su sonido y su nombre. Verif: e2e a 360 y 1280 px en silencio. No probado: el sonido, la voz ni un celular físico. Probar: https://fnguerrero.github.io/working-folder-auto/juegos/cucu/
 
