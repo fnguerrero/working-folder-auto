@@ -2,6 +2,9 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-18
+- Noche salteada por consumo: semanal 22% por encima del ritmo (11%).
+
 ## 2026-12-11 (de día)
 - **Plazo fijo, dólar o inflación** (experimentos, terminado): el dólar blue ahora va de 2004 a 2026 (Ámbito, dos decimales) y entra en las ventanas; en 10 años gana el blue en 118 de 153. Se sacó la carga de CSV de la página. Verif: 26 tests y navegador. Probar: https://fnguerrero.github.io/working-folder-auto/experimentos/plazo-fijo-vs-dolar/
 - **La sudestada en números** (experimentos, avance): los cuatro casos corridos con viento ERA5; 2013 pasa de 1,10 m a 2,61-2,72 (publicado 2,91); 2023 queda corto por más de 1 m, sigue en curso. Verif: 17 tests y navegador. Probar: https://fnguerrero.github.io/working-folder-auto/experimentos/sudestada-en-numeros/
