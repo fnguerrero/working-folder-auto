@@ -2,6 +2,9 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-23
+- Noche salteada por consumo: semanal 91% supera el máximo de 80%.
+
 ## 2026-12-18
 - Noche salteada por consumo: semanal 22% por encima del ritmo (11%).
 
