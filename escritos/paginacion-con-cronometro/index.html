@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="OFFSET/FETCH contra keyset, el costo del COUNT, índices, orden no determinista y el código C#/EF Core recomendado, medido contra SQL Server 2022 con un millón de filas.">
+<title>Paginación con el cronómetro en la mano</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #23201c; --suave: #6b655c; --linea: #e4e0d8; --panel: #f1eee7;
+    --acento: #0f6e8c; --bien: #2e7d32; --mal: #a4373a; --ojo: #b26a00;
+    --codigo-bg: #1e2430; --codigo-fg: #e6e9ef; --ancho: 76ch; --toc: 280px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171c; --fg: #e8e6e1; --suave: #a19c93; --linea: #2c3038; --panel: #1d2026;
+      --acento: #5cc3e4; --bien: #7bd389; --mal: #ff8a8d; --ojo: #ffbf5e; --codigo-bg: #0f1218; --codigo-fg: #e6e9ef; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", "Noto Serif", serif; }
+  a { color: var(--acento); }
+  code, pre, kbd { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace; }
+  code { font-size: .88em; background: var(--panel); padding: .1em .35em; border-radius: 5px; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  h1, h2, h3, h4 { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.2; letter-spacing: -.01em; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); margin: .2em 0 .3em; }
+  h2 { font-size: 1.65rem; margin: 2.2em 0 .6em; padding-top: .6em; border-top: 1px solid var(--linea); }
+  h2 small { display: block; color: var(--suave); font-size: .55em; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .3em; }
+  h3 { font-size: 1.2rem; margin: 1.8em 0 .4em; }
+  p, ul, ol { margin: 0 0 1em; }
+  li { margin-bottom: .3em; }
+  .bajada { font-size: 1.15rem; color: var(--suave); font-family: system-ui, sans-serif; }
+  .meta { color: var(--suave); font-size: .9rem; font-family: system-ui, sans-serif; }
+  .marco { display: grid; grid-template-columns: 1fr; gap: 0 40px; max-width: 1200px; margin: 0 auto; padding: 24px 16px 80px; }
+  main { min-width: 0; max-width: 980px; }
+  main p, main ul, main ol, main h1, main h2, main h3, .ojo, .llevo, .bajada { max-width: var(--ancho); }
+  nav.toc { font-family: system-ui, sans-serif; font-size: .92rem; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; }
+  nav.toc li { margin: 0; }
+  nav.toc a { display: block; padding: 5px 10px; color: var(--suave); text-decoration: none; border-left: 2px solid transparent; }
+  nav.toc a:hover { color: var(--fg); }
+  nav.toc a.activo { color: var(--acento); border-left-color: var(--acento); }
+  nav.toc .num { display: inline-block; width: 2.2ch; color: var(--suave); opacity: .7; }
+  details.toc-movil { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; margin: 0 0 24px; background: var(--panel); }
+  details.toc-movil summary { cursor: pointer; font-weight: 700; font-family: system-ui, sans-serif; }
+  .toc-lateral { display: none; }
+  @media (min-width: 960px) {
+    .marco { grid-template-columns: var(--toc) minmax(0, 1fr); }
+    .toc-lateral { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; padding-right: 6px; }
+    details.toc-movil { display: none; }
+  }
+  pre { position: relative; margin: 0 0 1em; padding: 14px 16px; border-radius: 12px; background: var(--codigo-bg); color: var(--codigo-fg); font-size: .84rem; line-height: 1.5; overflow: auto; tab-size: 4; max-width: 100%; }
+  pre .copiar { position: absolute; top: 6px; right: 6px; font: 600 .72rem system-ui, sans-serif; background: rgba(255,255,255,.12); color: var(--codigo-fg); border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+  pre .copiar:hover { background: rgba(255,255,255,.22); }
+  .tabla { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 1.2em; border: 1px solid var(--linea); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font: .9rem/1.4 system-ui, sans-serif; min-width: 520px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { background: var(--panel); color: var(--suave); font-weight: 600; font-size: .8rem; letter-spacing: .03em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td code { font-size: .82em; }
+  .bien { color: var(--bien); font-weight: 700; } .mal { color: var(--mal); font-weight: 700; }
+  .ojo { border-left: 4px solid var(--ojo); background: var(--panel); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 0 0 1.2em; font-size: .97em; }
+  .ojo b:first-child { font-family: system-ui, sans-serif; }
+  .llevo { border: 1px solid var(--linea); border-radius: 12px; padding: 12px 16px; margin: 1.2em 0; background: var(--panel); }
+  .llevo h4 { margin: 0 0 .4em; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .llevo ul { margin: 0; padding-left: 20px; }
+  .llevo li { margin-bottom: .25em; }
+  .barra { display: inline-block; height: .7em; background: var(--acento); border-radius: 3px; vertical-align: middle; margin-right: 6px; opacity: .8; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font: .9rem system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="marco">
+<aside class="toc-lateral"><nav class="toc" aria-label="Índice"><ol id="toc-lateral"></ol></nav></aside>
+<main>
+<header>
+<h1>Paginación con el cronómetro en la mano</h1>
+<p class="bajada">OFFSET contra keyset, el COUNT que nadie mira, índices, filas repetidas y el código EF Core para un backend .NET. Con números medidos.</p>
+<p class="meta">SQL Server 16.0.4325.4 · EF Core 10.0.16 · .NET 10.0.15 · 1.000.000 pedidos</p>
+</header>
+<details class="toc-movil"><summary>Índice</summary><nav class="toc" aria-label="Índice"><ol id="toc-movil"></ol></nav></details>
+
+<h2 id="resumen"><small>Para apurados</small>La respuesta corta</h2>
+<ul>
+<li>Listado que se recorre hacia adelante (scroll infinito, API, exportación): <b>keyset</b>, con un índice que siga el <code>ORDER BY</code>.</li>
+<li>Pantalla con «ir a la página 7» sobre pocos miles de filas: <code>Skip/Take</code> alcanza.</li>
+<li>El <code>ORDER BY</code> termina <b>siempre</b> en una columna única.</li>
+<li>No calcules el total si nadie lo necesita: pedí <b>una fila de más</b>.</li>
+</ul>
+<h3>Cómo se midió</h3>
+<p>Un contenedor descartable de SQL Server 2022 Developer limitado a 4 CPU y 4 GB, con una tabla <code>Pedidos</code> de 1.000.000 filas (29.462 páginas de 8 KB). Cada <code>Fecha</code> se repite en 10 pedidos y el cliente 7 es un mayorista con 1 de cada 10. Las consultas son las que genera EF Core: se capturan con un interceptor y se vuelven a ejecutar con <code>SET STATISTICS XML ON</code>. Del plan real salen las <b>lecturas</b> (páginas leídas) y el <b>tiempo</b> en el servidor (mediana de 7 corridas, con los datos en memoria).</p>
+<div class="ojo"><b>Ojo con los tiempos.</b> Son de una PC de escritorio sin carga: sirven para compararlos entre sí. Las lecturas son el dato estable. Además, el contenedor tenía cuota de 4 CPU pero SQL Server veía 16 y armó planes paralelos en consecuencia. «&lt;1» es menos de un milisegundo.</div>
+
+<h2 id="offset"><small>Capítulo 1</small>OFFSET paga todo lo que saltea</h2>
+<p>Lo de siempre en EF Core:</p>
+<pre><code>db.Pedidos.OrderByDescending(p =&gt; p.Fecha).ThenByDescending(p =&gt; p.Id)
+  .Skip(100_000).Take(20)</code></pre>
+<pre><code>-- @p = 100000
+-- @p1 = 20
+SELECT [p].[Id], [p].[ClienteId], [p].[Fecha], [p].[Estado], [p].[Total]
+FROM [Pedidos] AS [p]
+ORDER BY [p].[Fecha] DESC, [p].[Id] DESC
+OFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY</code></pre>
+<p>SQL Server no tiene forma de «saltar» a la fila 100.001: recorre el índice desde el principio, cuenta y descarta. Con un índice perfecto (cubriente, en el mismo orden), páginas de 20 filas:</p>
+<div class="tabla"><table>
+<tr><th class="n">Filas salteadas</th><th class="n">OFFSET: filas leídas</th><th class="n">lecturas</th><th class="n">ms</th><th class="n">Keyset: filas leídas</th><th class="n">lecturas</th><th class="n">ms</th></tr>
+<tr><td class="n">0</td><td class="n">20</td><td class="n">3</td><td class="n">&lt;1</td><td class="n">20</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td class="n">1.000</td><td class="n">1.020</td><td class="n">17</td><td class="n">&lt;1</td><td class="n">30</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td class="n">10.000</td><td class="n">10.020</td><td class="n">52</td><td class="n">3</td><td class="n">30</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td class="n">100.000</td><td class="n">100.020</td><td class="n">400</td><td class="n">55</td><td class="n">30</td><td class="n">4</td><td class="n">&lt;1</td></tr>
+<tr><td class="n">500.000</td><td class="n">500.020</td><td class="n">1.938</td><td class="n">275</td><td class="n">30</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td class="n">999.000</td><td class="n">999.020</td><td class="n">3.853</td><td class="n">482</td><td class="n">30</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+</table></div>
+<div class="llevo"><h4>Qué me llevo</h4><ul>
+<li>El costo de OFFSET crece con el número de página. El de keyset no.</li>
+<li>En las primeras páginas no hay diferencia: el problema aparece tarde, con datos de producción y con el que pagina hasta el fondo (un bot, una exportación).</li>
+</ul></div>
+
+<h2 id="keyset"><small>Capítulo 2</small>Keyset: seguir desde donde quedaste</h2>
+<p>En vez de «salteá N», se le dice «dame lo que viene después de esta fila». La fila se identifica con <b>todas</b> las columnas del <code>ORDER BY</code>:</p>
+<pre><code>-- @p = 20
+-- @c_Fecha = 11/09/2025 12:00:00
+-- @c_Id = 900001
+SELECT TOP(@p) [p].[Id], [p].[ClienteId], [p].[Fecha], [p].[Estado], [p].[Total]
+FROM [Pedidos] AS [p]
+WHERE [p].[Fecha] &lt;= @c_Fecha AND ([p].[Fecha] &lt; @c_Fecha OR [p].[Id] &lt; @c_Id)
+ORDER BY [p].[Fecha] DESC, [p].[Id] DESC</code></pre>
+<p>Eso es un <em>seek</em>: baja por el árbol del índice hasta el lugar y lee la página. SQL Server no admite la comparación de tuplas <code>(Fecha, Id) &lt; (@f, @i)</code>, así que hay que escribirla a mano. Hay dos formas lógicamente equivalentes:</p>
+<pre><code>-- A: rango sobre la primera columna + desempate
+WHERE Fecha &lt;= @f AND (Fecha &lt; @f OR Id &lt; @id)
+-- B: la forma "de manual"
+WHERE Fecha &lt; @f OR (Fecha = @f AND Id &lt; @id)</code></pre>
+<p>Suele repetirse que la forma B hace que el motor recorra todo el índice. <b>En esta prueba no pasó</b>: las dos hicieron <em>Index Seek</em>.</p>
+<div class="tabla"><table>
+<tr><th class="n">Filas salteadas</th><th class="n">A: lecturas</th><th class="n">A: filas leídas</th><th class="n">B: lecturas</th><th class="n">B: filas leídas</th></tr>
+<tr><td class="n">1.000</td><td class="n">3</td><td class="n">30</td><td class="n">6</td><td class="n">20</td></tr>
+<tr><td class="n">10.000</td><td class="n">3</td><td class="n">30</td><td class="n">6</td><td class="n">20</td></tr>
+<tr><td class="n">100.000</td><td class="n">4</td><td class="n">30</td><td class="n">7</td><td class="n">20</td></tr>
+<tr><td class="n">500.000</td><td class="n">3</td><td class="n">30</td><td class="n">6</td><td class="n">20</td></tr>
+<tr><td class="n">999.000</td><td class="n">3</td><td class="n">30</td><td class="n">6</td><td class="n">20</td></tr>
+</table></div>
+<p>B lee menos filas (arma dos rangos exactos) pero toca más páginas (baja dos veces por el árbol). Es una diferencia sin importancia práctica. El código de este escrito usa A. Con otro índice, otra versión u otros tipos el plan puede cambiar: mirá que diga <em>Seek</em>.</p>
+<div class="llevo"><h4>Lo que se resigna</h4><ul>
+<li>No hay «ir a la página 500»: solo siguiente (y anterior, invirtiendo el orden).</li>
+<li>Cada orden que ofrezcas en la pantalla necesita su condición y, casi siempre, su índice.</li>
+<li>Si la columna de orden admite <code>NULL</code> o cambia mientras se pagina, hay que tratarlo aparte.</li>
+</ul></div>
+
+<h2 id="indices"><small>Capítulo 3</small>Sin índice no hay keyset que valga</h2>
+<p>La misma página con tres situaciones. «Solo la clave» es <code>(Fecha DESC, Id DESC)</code>; «cubriente» le agrega <code>INCLUDE (ClienteId, Estado, Total)</code>, las columnas del DTO.</p>
+<pre><code>CREATE INDEX IX_Pedidos_Fecha ON dbo.Pedidos(Fecha DESC, Id DESC)
+    INCLUDE (ClienteId, Estado, Total);</code></pre>
+<div class="tabla"><table>
+<tr><th>Índice</th><th class="n">Salteadas</th><th class="n">OFFSET lecturas</th><th class="n">ms</th><th class="n">Keyset lecturas</th><th class="n">ms</th></tr>
+<tr><td>sin índice</td><td class="n">0</td><td class="n">29.652</td><td class="n">522</td><td class="n">29.652</td><td class="n">588</td></tr>
+<tr><td>sin índice</td><td class="n">1.000</td><td class="n">29.652</td><td class="n">603</td><td class="n">29.652</td><td class="n">591</td></tr>
+<tr><td>sin índice</td><td class="n">10.000</td><td class="n">29.652</td><td class="n">532</td><td class="n">29.652</td><td class="n">615</td></tr>
+<tr><td>sin índice</td><td class="n">100.000</td><td class="n">29.652</td><td class="n">710</td><td class="n">29.652</td><td class="n">563</td></tr>
+<tr><td>sin índice</td><td class="n">500.000</td><td class="n">29.652</td><td class="n">1.090</td><td class="n">29.652</td><td class="n">618</td></tr>
+<tr><td>solo la clave</td><td class="n">0</td><td class="n">47</td><td class="n">&lt;1</td><td class="n">47</td><td class="n">&lt;1</td></tr>
+<tr><td>solo la clave</td><td class="n">1.000</td><td class="n">2.935</td><td class="n">5</td><td class="n">47</td><td class="n">&lt;1</td></tr>
+<tr><td>solo la clave</td><td class="n">10.000</td><td class="n">28.828</td><td class="n">75</td><td class="n">48</td><td class="n">&lt;1</td></tr>
+<tr><td>solo la clave</td><td class="n">100.000</td><td class="n">287.767</td><td class="n">445</td><td class="n">47</td><td class="n">&lt;1</td></tr>
+<tr><td>solo la clave</td><td class="n">500.000</td><td class="n">1.438.611</td><td class="n">3.714</td><td class="n">47</td><td class="n">&lt;1</td></tr>
+<tr><td>cubriente</td><td class="n">0</td><td class="n">3</td><td class="n">&lt;1</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td>cubriente</td><td class="n">1.000</td><td class="n">16</td><td class="n">&lt;1</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td>cubriente</td><td class="n">10.000</td><td class="n">51</td><td class="n">3</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td>cubriente</td><td class="n">100.000</td><td class="n">398</td><td class="n">37</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td>cubriente</td><td class="n">500.000</td><td class="n">1.939</td><td class="n">337</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+</table></div>
+<p>Sin índice, keyset lee la tabla entera igual que OFFSET: hay que ordenar 1.000.000 filas para devolver 20.</p>
+<h3>La trampa del plan reusado</h3>
+<p>Con «solo la clave», cada fila salteada cuesta un <em>Key Lookup</em> a la tabla: 1.438.611 lecturas al saltear 500.000, muchas más que leer la tabla completa. Pasa porque el plan se compiló con la primera página (<code>@p = 0</code>, donde el lookup es barato) y se reusó con el salto grande. La misma consulta con <code>OPTION (RECOMPILE)</code> leyó 29.652 páginas y tardó 1.263 ms. Un índice cubriente evita el problema de raíz; recompilar en cada llamada no es la solución que conviene.</p>
+<h3>La dirección importa cuando se mezcla</h3>
+<p>El índice es <code>(Fecha DESC, Id DESC)</code>. Primera página con tres órdenes:</p>
+<div class="tabla"><table>
+<tr><th>ORDER BY</th><th class="n">lecturas</th><th class="n">ms</th><th>Plan</th></tr>
+<tr><td><code>Fecha DESC, Id DESC</code></td><td class="n">3</td><td class="n">&lt;1</td><td>lee el índice en orden</td></tr>
+<tr><td><code>Fecha ASC, Id ASC</code></td><td class="n">3</td><td class="n">&lt;1</td><td>lo lee al revés, gratis</td></tr>
+<tr><td><code>Fecha DESC, Id ASC</code></td><td class="n">3.921</td><td class="n">576</td><td><span class="mal">Sort de todo</span></td></tr>
+</table></div>
+<h3>Con filtro, primero la columna del filtro</h3>
+<p><code>WHERE ClienteId = @c ORDER BY Fecha DESC, Id DESC</code>, antes y después de crear <code>(ClienteId, Fecha DESC, Id DESC)</code>:</p>
+<div class="tabla"><table>
+<tr><th>Consulta</th><th class="n">Solo índice por Fecha: lecturas</th><th class="n">ms</th><th class="n">Con índice por cliente: lecturas</th><th class="n">ms</th></tr>
+<tr><td>Primera página, cliente chico</td><td class="n">1.524</td><td class="n">52</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td>Primera página, mayorista</td><td class="n">3</td><td class="n">&lt;1</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td>Keyset a mitad de camino, mayorista</td><td class="n">4</td><td class="n">&lt;1</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+<tr><td><code>Skip(50_000)</code>, mayorista</td><td class="n">1.940</td><td class="n">82</td><td class="n">197</td><td class="n">14</td></tr>
+<tr><td><code>CountAsync</code>, cliente chico</td><td class="n">3.859</td><td class="n">141</td><td class="n">3</td><td class="n">&lt;1</td></tr>
+</table></div>
+<p>Con el mayorista, el índice por fecha parece alcanzar (1 de cada 10 filas es suya, enseguida junta 20). Con un cliente chico hay que recorrer cientos de miles de filas. Si probás solo con el cliente grande, no te enterás.</p>
+
+<h2 id="count"><small>Capítulo 4</small>El COUNT, la mitad cara de la página</h2>
+<p>El patrón <code>total = CountAsync()</code> + <code>Skip/Take</code> paga un recorrido completo del filtro en <b>cada</b> página, para mostrar un número que casi nadie lee.</p>
+<div class="tabla"><table>
+<tr><th>Qué se pide</th><th class="n">lecturas</th><th class="n">filas leídas</th><th class="n">ms</th></tr>
+<tr><td><code>CountAsync()</code> sin filtro</td><td class="n">3.859</td><td class="n">1.000.000</td><td class="n">288</td></tr>
+<tr><td><code>CountAsync</code> por <code>Estado</code> (sin índice propio)</td><td class="n">3.859</td><td class="n">1.000.000</td><td class="n">209</td></tr>
+<tr><td><code>CountAsync</code> del mayorista (indexado)</td><td class="n">390</td><td class="n">100.000</td><td class="n">25</td></tr>
+<tr><td><code>CountAsync</code> de un cliente chico (indexado)</td><td class="n">3</td><td class="n">50</td><td class="n">&lt;1</td></tr>
+<tr><td>Con tope: <code>Where(Estado == 3).Take(1001).CountAsync()</code></td><td class="n">417</td><td class="n">104.551</td><td class="n">10</td></tr>
+<tr><td><code>COUNT(*) OVER()</code> junto con la primera página</td><td class="n">3.859</td><td class="n">1.000.000</td><td class="n">933</td></tr>
+<tr><td>Aproximado, desde <code>sys.dm_db_partition_stats</code></td><td class="n">9</td><td class="n">190</td><td class="n">&lt;1</td></tr>
+<tr><td><b>Sin total:</b> <code>Take(20 + 1)</code> (la página incluida)</td><td class="n">3</td><td class="n">21</td><td class="n">&lt;1</td></tr>
+</table></div>
+<ul>
+<li><code>COUNT(*) OVER()</code> «ahorra un viaje», pero obliga a pasar todas las filas por el operador de ventana antes de devolver la primera. Acá fue lo más lento de la tabla.</li>
+<li>El conteo con tope sirve para mostrar «más de 1.000». Su costo depende de dónde estén las filas: leyó 104.551 para juntar 1.001, porque el índice que eligió arranca por el mayorista y ninguno de sus pedidos está en estado 3.</li>
+<li>El aproximado desde metadatos solo sirve para la tabla entera (sin <code>WHERE</code>) y requiere permisos para ver esas vistas.</li>
+</ul>
+<pre><code>-- @p = 1001
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [Pedidos] AS [p]
+    WHERE [p].[Estado] = CAST(3 AS tinyint)
+) AS [p0]</code></pre>
+
+<h2 id="orden"><small>Capítulo 5</small>Orden no determinista: filas repetidas y filas que nunca salen</h2>
+<p>Si el <code>ORDER BY</code> tiene empates, SQL Server puede resolverlos distinto en cada ejecución, y cada página es una ejecución. Se pidieron páginas consecutivas y se contaron los <code>Id</code>:</p>
+<div class="tabla"><table>
+<tr><th>ORDER BY</th><th class="n">Filas pedidas</th><th class="n">Distintas</th><th class="n">Repetidas</th></tr>
+<tr><td><code>Estado</code></td><td class="n">4.000</td><td class="n">3.606</td><td class="n">394</td></tr>
+<tr><td><code>Estado, Id</code></td><td class="n">4.000</td><td class="n">4.000</td><td class="n">0</td></tr>
+<tr><td><code>Fecha DESC</code>, con índice <code>(Fecha, Id)</code></td><td class="n">1.400</td><td class="n">1.400</td><td class="n">0</td></tr>
+<tr><td><code>Fecha DESC, Id DESC</code>, con índice</td><td class="n">1.400</td><td class="n">1.400</td><td class="n">0</td></tr>
+<tr><td><code>Fecha DESC</code>, sin ese índice</td><td class="n">350</td><td class="n">312</td><td class="n">38</td></tr>
+<tr><td><code>Fecha DESC, Id DESC</code>, sin ese índice</td><td class="n">350</td><td class="n">350</td><td class="n">0</td></tr>
+</table></div>
+<p>Cada repetida es además una fila que quedó afuera. El caso traicionero es el que <b>no</b> falla: con el índice <code>(Fecha, Id)</code>, ordenar solo por <code>Fecha</code> salió bien porque el índice regalaba el desempate. No es una garantía: depende del plan.</p>
+<h3>Altas y bajas entre la página 1 y la 2</h3>
+<p>Aun con orden total, OFFSET cuenta posiciones y las posiciones se corren:</p>
+<div class="tabla"><table>
+<tr><th>Entre una página y la otra…</th><th>OFFSET</th><th>Keyset</th></tr>
+<tr><td>entran 5 pedidos nuevos arriba</td><td><span class="mal">5 filas repetidas</span></td><td><span class="bien">0</span></td></tr>
+<tr><td>se borran 5 de la página 1</td><td><span class="mal">5 filas salteadas</span></td><td><span class="bien">0</span></td></tr>
+</table></div>
+<p>Keyset no es una foto de los datos: si una fila cambia su <code>Fecha</code> mientras paginás, puede aparecer dos veces o ninguna. Para eso hace falta paginar sobre algo inmutable o sobre un corte.</p>
+
+<h2 id="recorrido"><small>Capítulo 6</small>Recorrer muchas filas: exportaciones y procesos</h2>
+<p>100.000 filas en lotes de 500, desde EF Core, con índice cubriente:</p>
+<div class="tabla"><table>
+<tr><th>Estrategia</th><th class="n">lecturas totales</th><th class="n">tiempo total (ms)</th><th class="n">filas distintas</th></tr>
+<tr><td><code>Skip/Take</code></td><td class="n">41.475</td><td class="n">10.326</td><td class="n">100.000</td></tr>
+<tr><td>Keyset</td><td class="n">3.204</td><td class="n">4.966</td><td class="n">100.000</td></tr>
+</table></div>
+<p>El tiempo se tomó en el cliente, una sola vez y con OFFSET primero (carga con el arranque en frío de EF), así que tomalo como orientativo. Las lecturas no tienen ese sesgo. Por cómo funciona (cada lote vuelve a pasar por todos los anteriores), el trabajo de OFFSET crece con el cuadrado de las filas y el de keyset en forma lineal; no se midió con otros tamaños.</p>
+
+<h2 id="codigo"><small>Capítulo 7</small>El código C# / EF Core</h2>
+<p>Es el archivo <a href="experimento/Paginacion.cs"><code>Paginacion.cs</code></a> tal cual, el mismo que se ejecutó para medir (.NET 10; usa <code>Base64Url</code>, disponible desde .NET 9).</p>
+<pre><code>// El código que recomienda el escrito. Es el mismo que ejecuta Program.cs para medir.
+using System.Buffers.Text;
+using System.Text;
+using Microsoft.EntityFrameworkCore;
+
+public sealed class Pedido
+{
+    public int Id { get; set; }
+    public int ClienteId { get; set; }
+    public DateTime Fecha { get; set; }
+    public byte Estado { get; set; }
+    public decimal Total { get; set; }
+    public string Observacion { get; set; } = "";
+}
+
+public sealed record PedidoDto(int Id, int ClienteId, DateTime Fecha, byte Estado, decimal Total);
+
+public sealed record Pagina&lt;T&gt;(IReadOnlyList&lt;T&gt; Items, string? Siguiente);
+
+/// &lt;summary&gt;Dónde terminó la página anterior: la clave completa del ORDER BY.&lt;/summary&gt;
+public readonly record struct Cursor(DateTime Fecha, int Id)
+{
+    public string Codificar() =&gt;
+        Base64Url.EncodeToString(Encoding.ASCII.GetBytes($"{Fecha.Ticks}:{Id}"));
+
+    public static bool TryLeer(string? texto, out Cursor cursor)
+    {
+        cursor = default;
+        if (string.IsNullOrEmpty(texto) || texto.Length &gt; 100 || !Base64Url.IsValid(texto))
+            return false;
+
+        var partes = Encoding.ASCII.GetString(Base64Url.DecodeFromChars(texto)).Split(':');
+        if (partes.Length != 2
+            || !long.TryParse(partes[0], out var ticks)
+            || ticks &lt; 0 || ticks &gt; DateTime.MaxValue.Ticks
+            || !int.TryParse(partes[1], out var id))
+            return false;
+
+        cursor = new Cursor(new DateTime(ticks), id);
+        return true;
+    }
+}
+
+public static class Paginacion
+{
+    public const int TamMaximo = 100;
+
+    // Orden total: Fecha se repite, Id desempata.
+    public static IQueryable&lt;Pedido&gt; EnOrden(this IQueryable&lt;Pedido&gt; q) =&gt;
+        q.OrderByDescending(p =&gt; p.Fecha).ThenByDescending(p =&gt; p.Id);
+
+    // "Lo que viene después de (Fecha, Id)". El primer término es redundante en lo lógico:
+    // deja explícito un rango sobre la primera columna del índice.
+    public static IQueryable&lt;Pedido&gt; DespuesDe(this IQueryable&lt;Pedido&gt; q, Cursor c) =&gt;
+        q.Where(p =&gt; p.Fecha &lt;= c.Fecha &amp;&amp; (p.Fecha &lt; c.Fecha || p.Id &lt; c.Id));
+
+    public static IQueryable&lt;PedidoDto&gt; ADto(this IQueryable&lt;Pedido&gt; q) =&gt;
+        q.Select(p =&gt; new PedidoDto(p.Id, p.ClienteId, p.Fecha, p.Estado, p.Total));
+
+    public static async Task&lt;Pagina&lt;PedidoDto&gt;&gt; PaginarAsync(
+        this IQueryable&lt;Pedido&gt; consulta, Cursor? desde, int tam, CancellationToken ct = default)
+    {
+        tam = Math.Clamp(tam, 1, TamMaximo);
+
+        if (desde is { } c)
+            consulta = consulta.DespuesDe(c);
+
+        // Se pide una fila de más: si viene, hay página siguiente. Sin COUNT.
+        var filas = await consulta.AsNoTracking()
+            .EnOrden()
+            .ADto()
+            .Take(tam + 1)
+            .ToListAsync(ct);
+
+        string? siguiente = null;
+        if (filas.Count &gt; tam)
+        {
+            filas.RemoveAt(tam);
+            var ultima = filas[^1];
+            siguiente = new Cursor(ultima.Fecha, ultima.Id).Codificar();
+        }
+
+        return new Pagina&lt;PedidoDto&gt;(filas, siguiente);
+    }
+}</code></pre>
+<p>Uso en un endpoint:</p>
+<pre><code>app.MapGet("/pedidos", async (Tienda db, string? despues, int? tam, CancellationToken ct) =&gt;
+{
+    Cursor? desde = null;
+    if (despues is not null)
+    {
+        if (!Cursor.TryLeer(despues, out var c)) return Results.BadRequest("Cursor inválido");
+        desde = c;
+    }
+    return Results.Ok(await db.Pedidos.PaginarAsync(desde, tam ?? 20, ct));
+});</code></pre>
+<p>El endpoint es un ejemplo y no se ejecutó. Lo que sí: paginando de a 7 los pedidos de un cliente salieron 50 de 50, en el mismo orden que la consulta sin paginar, y 6 de 6 cursores basura se rechazaron.</p>
+<ul>
+<li>El cursor <b>no está firmado ni cifrado</b>: cualquiera puede armar uno. No pasa nada si la autorización va en el <code>Where</code> de la consulta (del usuario actual), nunca en el cursor.</li>
+<li>El tamaño de página se topea en el servidor.</li>
+<li><code>AsNoTracking</code> y proyección a DTO: se traen las columnas que están en el índice.</li>
+<li>El tipo de la columna (<code>datetime2(3)</code>) está declarado en el modelo, así el parámetro viaja con la misma precisión.</li>
+</ul>
+
+<h2 id="chuleta"><small>Para cerrar</small>Cuándo usar qué</h2>
+<div class="tabla"><table>
+<tr><th>Caso</th><th>Conviene</th></tr>
+<tr><td>API pública, scroll infinito, «cargar más»</td><td>Keyset + <code>Take(n + 1)</code></td></tr>
+<tr><td>Exportación o proceso por lotes</td><td>Keyset</td></tr>
+<tr><td>Grilla administrativa con números de página y pocas filas filtradas</td><td><code>Skip/Take</code> + desempate; total aceptable</td></tr>
+<tr><td>Grilla con números de página y muchas filas</td><td>Total con tope o cacheado, y límite de páginas navegables</td></tr>
+</table></div>
+<h3>Qué no se midió</h3>
+<ul>
+<li>PostgreSQL, MySQL ni SQLite: todo es SQL Server. En otros motores el plan y la sintaxis cambian (PostgreSQL sí compara tuplas).</li>
+<li>Datos que no entran en memoria: con lecturas de disco las diferencias de tiempo serían otras.</li>
+<li>Concurrencia: ni muchos usuarios a la vez ni bloqueos entre el COUNT y las escrituras.</li>
+<li>Columnstore, vistas indizadas o contadores mantenidos por la aplicación para el total.</li>
+<li>La navegación hacia atrás con keyset: se menciona, no está en el código.</li>
+</ul>
+<h3>Cómo repetirlo</h3>
+<p>El programa está en <a href="experimento/Program.cs"><code>experimento/Program.cs</code></a> y la salida completa, con los planes, en <a href="resultados.json"><code>resultados.json</code></a>.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+  const secciones = [...document.querySelectorAll("main h2[id]")];
+  const items = secciones.map((h, i) => {
+    const titulo = h.childNodes[h.childNodes.length - 1].textContent.trim();
+    const small = h.querySelector("small") ? h.querySelector("small").textContent.replace("Capítulo ", "") : "";
+    const num = /^\d+$/.test(small) ? small : "";
+    return `<li><a href="#${h.id}" data-id="${h.id}"><span class="num">${num}</span>${titulo}</a></li>`;
+  }).join("");
+  document.getElementById("toc-lateral").innerHTML = items;
+  document.getElementById("toc-movil").innerHTML = items;
+  const enlaces = [...document.querySelectorAll("nav.toc a")];
+  const activar = (id) => enlaces.forEach((a) => a.classList.toggle("activo", a.dataset.id === id));
+  let pendiente = false;
+  const calcular = () => {
+    pendiente = false;
+    let actual = secciones[0].id;
+    for (const s of secciones) { if (s.getBoundingClientRect().top <= 120) actual = s.id; else break; }
+    activar(actual);
+  };
+  window.addEventListener("scroll", () => { if (!pendiente) { pendiente = true; requestAnimationFrame(calcular); } }, { passive: true });
+  window.addEventListener("hashchange", () => setTimeout(calcular, 50));
+  calcular();
+  // Botón copiar en cada bloque de código
+  const toast = document.getElementById("toast");
+  for (const pre of document.querySelectorAll("pre")) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "copiar"; b.textContent = "Copiar";
+    b.addEventListener("click", async () => {
+      const texto = pre.querySelector("code").textContent;
+      try { await navigator.clipboard.writeText(texto); } catch (e) { const ta = document.createElement("textarea"); ta.value = texto; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) { /* nada */ } ta.remove(); }
+      toast.textContent = "Copiado"; toast.classList.add("visible"); setTimeout(() => toast.classList.remove("visible"), 1500);
+    });
+    pre.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>

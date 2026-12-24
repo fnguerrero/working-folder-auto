@@ -782,5 +782,19 @@
     "detalle": "Tres animales o juguetes y tres sombras: se arrastra cada uno hasta la suya, o se toca la pieza y después la sombra. Al completar hay festejo y arranca solo otra ronda.",
     "destacado": false,
     "actualizado": "2026-12-24"
+  },
+  {
+    "slug": "paginacion-con-cronometro",
+    "nombre": "Paginación con el cronómetro en la mano",
+    "categoria": "escritos",
+    "descripcion": "OFFSET contra keyset, el costo del COUNT y el código EF Core para paginar, medido en SQL Server.",
+    "estado": "terminado",
+    "probar": "escritos/paginacion-con-cronometro/",
+    "desde": "2026-12-24",
+    "icono": "📄",
+    "para": "devs",
+    "detalle": "Siete capítulos con mediciones reales sobre un millón de filas: índices, filas repetidas por orden no determinista, altas y bajas entre páginas y exportaciones por lotes. Trae el código C# listo para un backend .NET.",
+    "destacado": false,
+    "actualizado": "2026-12-24"
   }
 ]

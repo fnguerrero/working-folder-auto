@@ -70,6 +70,7 @@ Trabaja directo sobre `main`. Si algo no te gusta, se mueve a `_archivo/`.
 | LINQ con el cronómetro en la mano | escritos | Qué cuesta cada operador de LINQ y cuándo un for le gana, medido en .NET 8, 9 y 10. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/escritos/linq-con-cronometro/) |
 | Arbolito | juegos | Arbolito de Navidad para Valentín: colgar adornos, encender la estrella, abrir regalos y hacer nevar. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/juegos/arbolito/) |
 | Sombras | juegos | Unir cada animal o juguete con su sombra, arrastrando o tocando, para chicos de 2 a 4. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/juegos/sombras/) |
+| Paginación con el cronómetro en la mano | escritos | OFFSET contra keyset, el costo del COUNT y el código EF Core, medido en SQL Server. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/escritos/paginacion-con-cronometro/) |
 
 ## La vitrina
 

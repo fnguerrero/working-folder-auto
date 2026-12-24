@@ -1,0 +1,656 @@
+{
+  "entorno": {
+    "sqlServer": "16.0.4325.4",
+    "cpu": 16,
+    "efCore": "10.0.16",
+    "dotnet": "10.0.15",
+    "filas": 1000000,
+    "tamPagina": 20,
+    "paginasTabla": 29462,
+    "paginasIxFecha": 3873
+  },
+  "offsetVsKeyset": [
+    {
+      "salto": 0,
+      "offset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keysetOr": null
+    },
+    {
+      "salto": 1000,
+      "offset": {
+        "lecturas": 17,
+        "ms": 0,
+        "filasLeidas": 1020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      },
+      "keysetOr": {
+        "lecturas": 6,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "salto": 10000,
+      "offset": {
+        "lecturas": 52,
+        "ms": 3,
+        "filasLeidas": 10020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      },
+      "keysetOr": {
+        "lecturas": 6,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "salto": 100000,
+      "offset": {
+        "lecturas": 400,
+        "ms": 55,
+        "filasLeidas": 100020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 4,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      },
+      "keysetOr": {
+        "lecturas": 7,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "salto": 500000,
+      "offset": {
+        "lecturas": 1938,
+        "ms": 275,
+        "filasLeidas": 500020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      },
+      "keysetOr": {
+        "lecturas": 6,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "salto": 999000,
+      "offset": {
+        "lecturas": 3853,
+        "ms": 482,
+        "filasLeidas": 999020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      },
+      "keysetOr": {
+        "lecturas": 6,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    }
+  ],
+  "indices": [
+    {
+      "indice": "sin índice",
+      "salto": 0,
+      "offset": {
+        "lecturas": 29652,
+        "ms": 522,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 29652,
+        "ms": 588,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "sin índice",
+      "salto": 1000,
+      "offset": {
+        "lecturas": 29652,
+        "ms": 603,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 29652,
+        "ms": 591,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Filter ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "sin índice",
+      "salto": 10000,
+      "offset": {
+        "lecturas": 29652,
+        "ms": 532,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 29652,
+        "ms": 615,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Filter ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "sin índice",
+      "salto": 100000,
+      "offset": {
+        "lecturas": 29652,
+        "ms": 710,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 29652,
+        "ms": 563,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Filter ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "sin índice",
+      "salto": 500000,
+      "offset": {
+        "lecturas": 29652,
+        "ms": 1090,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 29652,
+        "ms": 618,
+        "filasLeidas": 1000000,
+        "dop": 16,
+        "plan": "Top ← Parallelism ← Filter ← Sort ← Clustered Index Scan [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "solo la clave",
+      "salto": 0,
+      "offset": {
+        "lecturas": 47,
+        "ms": 0,
+        "filasLeidas": 40,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Scan [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 47,
+        "ms": 0,
+        "filasLeidas": 40,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Scan [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "solo la clave",
+      "salto": 1000,
+      "offset": {
+        "lecturas": 2935,
+        "ms": 5,
+        "filasLeidas": 2040,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Scan [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 47,
+        "ms": 0,
+        "filasLeidas": 50,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Seek [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "solo la clave",
+      "salto": 10000,
+      "offset": {
+        "lecturas": 28828,
+        "ms": 75,
+        "filasLeidas": 20040,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Scan [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 48,
+        "ms": 0,
+        "filasLeidas": 50,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Seek [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "solo la clave",
+      "salto": 100000,
+      "offset": {
+        "lecturas": 287767,
+        "ms": 445,
+        "filasLeidas": 200040,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Scan [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 47,
+        "ms": 0,
+        "filasLeidas": 50,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Seek [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "solo la clave",
+      "salto": 500000,
+      "offset": {
+        "lecturas": 1438611,
+        "ms": 3714,
+        "filasLeidas": 1000040,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Scan [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      },
+      "keyset": {
+        "lecturas": 47,
+        "ms": 0,
+        "filasLeidas": 50,
+        "dop": 1,
+        "plan": "Top ← Nested Loops ← Index Seek [IX_Pedidos_Fecha] ← Clustered Index Seek [PK_Pedidos]"
+      }
+    },
+    {
+      "indice": "cubriente",
+      "salto": 0,
+      "offset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "indice": "cubriente",
+      "salto": 1000,
+      "offset": {
+        "lecturas": 16,
+        "ms": 0,
+        "filasLeidas": 1020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "indice": "cubriente",
+      "salto": 10000,
+      "offset": {
+        "lecturas": 51,
+        "ms": 3,
+        "filasLeidas": 10020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "indice": "cubriente",
+      "salto": 100000,
+      "offset": {
+        "lecturas": 398,
+        "ms": 37,
+        "filasLeidas": 100020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    },
+    {
+      "indice": "cubriente",
+      "salto": 500000,
+      "offset": {
+        "lecturas": 1939,
+        "ms": 337,
+        "filasLeidas": 500020,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "keyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 30,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      }
+    }
+  ],
+  "soloClaveRecompilado": {
+    "lecturas": 29652,
+    "ms": 1263,
+    "filasLeidas": 1000000,
+    "dop": 16,
+    "plan": "Top ← Parallelism ← Sort ← Clustered Index Scan [PK_Pedidos]"
+  },
+  "direcciones": {
+    "descDesc": {
+      "lecturas": 3,
+      "ms": 0,
+      "filasLeidas": 20,
+      "dop": 1,
+      "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+    },
+    "ascAsc": {
+      "lecturas": 3,
+      "ms": 0,
+      "filasLeidas": 20,
+      "dop": 1,
+      "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+    },
+    "descAsc": {
+      "lecturas": 3921,
+      "ms": 576,
+      "filasLeidas": 1000000,
+      "dop": 16,
+      "plan": "Top ← Parallelism ← Sort ← Index Scan [IX_Pedidos_Fecha]"
+    }
+  },
+  "filtro": {
+    "soloIxFecha": {
+      "offset0": {
+        "lecturas": 1524,
+        "ms": 52,
+        "filasLeidas": 392015,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "mayorista": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 191,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "mayoristaKeyset": {
+        "lecturas": 4,
+        "ms": 0,
+        "filasLeidas": 201,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Fecha]"
+      },
+      "mayoristaOffset": {
+        "lecturas": 1940,
+        "ms": 82,
+        "filasLeidas": 500191,
+        "dop": 1,
+        "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+      },
+      "countCliente": {
+        "lecturas": 3859,
+        "ms": 141,
+        "filasLeidas": 1000000,
+        "dop": 1,
+        "plan": "Compute Scalar ← Stream Aggregate ← Index Scan [IX_Pedidos_Fecha]"
+      }
+    },
+    "conIxCliente": {
+      "offset0": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Cliente]"
+      },
+      "mayorista": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 20,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Cliente]"
+      },
+      "mayoristaKeyset": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 21,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Cliente]"
+      },
+      "mayoristaOffset": {
+        "lecturas": 197,
+        "ms": 14,
+        "filasLeidas": 50020,
+        "dop": 1,
+        "plan": "Top ← Index Seek [IX_Pedidos_Cliente]"
+      },
+      "countCliente": {
+        "lecturas": 3,
+        "ms": 0,
+        "filasLeidas": 50,
+        "dop": 1,
+        "plan": "Compute Scalar ← Stream Aggregate ← Index Seek [IX_Pedidos_Cliente]"
+      }
+    }
+  },
+  "count": {
+    "total": {
+      "lecturas": 3859,
+      "ms": 288,
+      "filasLeidas": 1000000,
+      "dop": 1,
+      "plan": "Compute Scalar ← Stream Aggregate ← Index Scan [IX_Pedidos_Cliente]"
+    },
+    "porEstadoSinIndice": {
+      "lecturas": 3859,
+      "ms": 209,
+      "filasLeidas": 1000000,
+      "dop": 1,
+      "plan": "Compute Scalar ← Stream Aggregate ← Index Scan [IX_Pedidos_Cliente]"
+    },
+    "porClienteGrande": {
+      "lecturas": 390,
+      "ms": 25,
+      "filasLeidas": 100000,
+      "dop": 1,
+      "plan": "Compute Scalar ← Stream Aggregate ← Index Seek [IX_Pedidos_Cliente]"
+    },
+    "porClienteChico": {
+      "lecturas": 3,
+      "ms": 0,
+      "filasLeidas": 50,
+      "dop": 1,
+      "plan": "Compute Scalar ← Stream Aggregate ← Index Seek [IX_Pedidos_Cliente]"
+    },
+    "topeMil": {
+      "lecturas": 417,
+      "ms": 10,
+      "filasLeidas": 104551,
+      "dop": 1,
+      "plan": "Compute Scalar ← Stream Aggregate ← Top ← Index Scan [IX_Pedidos_Cliente]"
+    },
+    "pedirUnaDeMas": {
+      "lecturas": 3,
+      "ms": 0,
+      "filasLeidas": 21,
+      "dop": 1,
+      "plan": "Top ← Index Scan [IX_Pedidos_Fecha]"
+    },
+    "over": {
+      "lecturas": 3859,
+      "ms": 933,
+      "filasLeidas": 1000000,
+      "dop": 1,
+      "plan": "Top ← Compute Scalar ← Window Aggregate ← Index Scan [IX_Pedidos_Fecha]"
+    },
+    "metadatos": {
+      "lecturas": 9,
+      "ms": 0,
+      "filasLeidas": 190,
+      "dop": 0,
+      "plan": "Compute Scalar ← Stream Aggregate ← Concatenation ← Nested Loops ← Filter ← Clustered Index Seek [clst] ← Table-valued function ← Stream Aggregate ← Sort ← Compute Scalar ← Nested Loops ← Clustered Index Scan [clust] ← Table-valued function"
+    }
+  },
+  "recorrido": {
+    "filas": 100000,
+    "lote": 500,
+    "msOffset": 10326,
+    "msKeyset": 4966,
+    "lectOffset": 41475,
+    "lectKeyset": 3204,
+    "unicosOffset": 100000,
+    "unicosKeyset": 100000
+  },
+  "desempate": {
+    "porEstado": {
+      "pedidas": 4000,
+      "distintas": 3606,
+      "repetidas": 394
+    },
+    "porEstadoConId": {
+      "pedidas": 4000,
+      "distintas": 4000,
+      "repetidas": 0
+    },
+    "porFecha": {
+      "pedidas": 1400,
+      "distintas": 1400,
+      "repetidas": 0
+    },
+    "porFechaConId": {
+      "pedidas": 1400,
+      "distintas": 1400,
+      "repetidas": 0
+    }
+  },
+  "desempateSinIndice": {
+    "porFecha": {
+      "pedidas": 350,
+      "distintas": 312,
+      "repetidas": 38
+    },
+    "porFechaConId": {
+      "pedidas": 350,
+      "distintas": 350,
+      "repetidas": 0
+    }
+  },
+  "altas": {
+    "insertadas": 5,
+    "repetidasOffset": 5,
+    "repetidasKeyset": 0
+  },
+  "bajas": {
+    "borradas": 5,
+    "salteadasOffset": 5,
+    "salteadasKeyset": 0
+  },
+  "comprobacion": {
+    "esperadas": 50,
+    "recorridas": 50,
+    "mismoOrden": true,
+    "cursoresInvalidosRechazados": 6,
+    "cursoresInvalidosProbados": 6
+  },
+  "sql": {
+    "offset": "-- @p = 100000\n-- @p1 = 20\nSELECT [p].[Id], [p].[ClienteId], [p].[Fecha], [p].[Estado], [p].[Total]\nFROM [Pedidos] AS [p]\nORDER BY [p].[Fecha] DESC, [p].[Id] DESC\nOFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY",
+    "keyset": "-- @p = 20\n-- @c_Fecha = 11/09/2025 12:00:00\n-- @c_Id = 900001\nSELECT TOP(@p) [p].[Id], [p].[ClienteId], [p].[Fecha], [p].[Estado], [p].[Total]\nFROM [Pedidos] AS [p]\nWHERE [p].[Fecha] <= @c_Fecha AND ([p].[Fecha] < @c_Fecha OR [p].[Id] < @c_Id)\nORDER BY [p].[Fecha] DESC, [p].[Id] DESC",
+    "keysetOr": "-- @p = 20\n-- @c_Fecha = 11/09/2025 12:00:00\n-- @c_Id = 900001\nSELECT TOP(@p) [p].[Id], [p].[ClienteId], [p].[Fecha], [p].[Estado], [p].[Total]\nFROM [Pedidos] AS [p]\nWHERE [p].[Fecha] < @c_Fecha OR ([p].[Fecha] = @c_Fecha AND [p].[Id] < @c_Id)\nORDER BY [p].[Fecha] DESC, [p].[Id] DESC",
+    "count": "SELECT COUNT(*)\nFROM [Pedidos] AS [p]",
+    "topeMil": "-- @p = 1001\nSELECT COUNT(*)\nFROM (\n    SELECT TOP(@p) 1 AS empty\n    FROM [Pedidos] AS [p]\n    WHERE [p].[Estado] = CAST(3 AS tinyint)\n) AS [p0]"
+  }
+}
