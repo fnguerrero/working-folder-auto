@@ -620,14 +620,14 @@
     "nombre": "La sudestada en números",
     "categoria": "experimentos",
     "descripcion": "Mové el viento, la marea y los ríos y mirá cómo sube el Río de la Plata hasta el Delta, con un modelo de juguete.",
-    "estado": "en curso",
+    "estado": "terminado",
     "probar": "experimentos/sudestada-en-numeros/",
     "desde": "2026-11-25",
     "icono": "🌊",
     "para": "todos",
     "detalle": "Un simulador del estuario en una dimensión con mapa animado y curvas en cuatro puntos. Compara crecidas con datos publicados y cuenta sin vueltas dónde el modelo se equivoca.",
     "destacado": false,
-    "actualizado": "2026-12-11"
+    "actualizado": "2026-12-24"
   },
   {
     "slug": "newtonsoft-a-system-text-json",

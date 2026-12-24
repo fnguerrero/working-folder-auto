@@ -47,7 +47,7 @@
 <main>
 <header>
   <h1>La sudestada en números</h1>
-  <p>Mové el viento, la marea y los ríos y mirá cómo sube el agua del Río de la Plata hasta el Delta. Es un <strong>modelo de juguete</strong>: sirve para entender por qué pasa, <strong>no para decidir nada</strong>. Ante una crecida, valen los avisos del <a href="https://www.hidro.gov.ar/" rel="noopener">Servicio de Hidrografía Naval</a>, el SMN y Prefectura.</p>
+  <p>Mové el viento, la marea y los ríos y mirá cómo sube el agua del Río de la Plata hasta el Delta. Es un <strong>modelo de juguete</strong>: sirve para entender por qué pasa, <strong>no para decidir nada</strong>: en las crecidas reales suele quedar corto. Ante una crecida, valen los avisos del <a href="https://www.hidro.gov.ar/" rel="noopener">Servicio de Hidrografía Naval</a>, el SMN y Prefectura.</p>
 </header>
 
 <section aria-labelledby="t-casos">
@@ -60,11 +60,16 @@
   <p id="c-resumen"></p>
   <p class="aviso" id="c-viento"></p>
   <div class="tabla"><table>
-    <thead><tr><th>Dato publicado</th><th>Publicado</th><th id="th-modelo">Modelo</th><th>Diferencia</th><th>Con viento ERA5</th></tr></thead>
+    <thead><tr><th>Dato publicado</th><th>Publicado</th><th id="th-modelo">Modelo</th><th>Diferencia</th><th>Con viento ERA5</th><th id="th-medido" hidden>Con nivel medido afuera</th></tr></thead>
     <tbody id="c-filas"></tbody>
   </table></div>
   <p class="tenue" id="c-nota"></p>
-  <p class="tenue">Última columna: el mismo modelo, sin retocar nada, con el viento horario del reanálisis ERA5 en el centro del estuario (35° S, 57° O). El dibujo y las curvas usan el viento del escenario, no este.</p>
+  <p class="tenue">«Con viento ERA5»: el mismo modelo, sin retocar nada, con el viento horario del reanálisis ERA5 en el centro del estuario (35° S, 57° O). El dibujo y las curvas usan el viento del escenario, no este.</p>
+  <div id="c-medido" hidden>
+    <p class="tenue">«Con nivel medido afuera»: en vez de suponer lo que llega del mar, el canal arranca en Torre Oyarvide (río afuera) con la altura que se midió ahí, más el viento ERA5. Es la única columna que no inventa el borde, y por eso no sirve para pronosticar.</p>
+    <canvas id="medido" role="img" aria-label="Altura medida en Buenos Aires en diciembre de 2023 contra el modelo"></canvas>
+    <p class="tenue">Buenos Aires, 17 al 19 de diciembre de 2023. Naranja: medido. Celeste: con el nivel de Oyarvide. Punteada: solo con viento ERA5 y el mar supuesto.</p>
+  </div>
   <div id="c-serie" hidden><canvas id="serie" role="img" aria-label="Nivel observado en Bernal contra el modelo"></canvas>
     <p class="tenue">Naranja: observado. Celeste: modelo con el viento de la costa. Punteada: modelo sin viento.</p></div>
   <div id="c-necesario"><button id="calcular">¿Cuánto viento haría falta para llegar al dato?</button> <output id="necesario"></output></div>
@@ -132,12 +137,14 @@
   <ul>
     <li>Una sola dimensión: no hay bancos, canales, costa uruguaya distinta de la argentina ni efecto de Coriolis.</li>
     <li>El viento es igual en todo el estuario.</li>
-    <li>Lo que llega desde la plataforma marítima se resume en una subida en la boca, proporcional al viento y con 9 horas de demora. Es un supuesto, no una cuenta.</li>
+    <li>Lo que llega desde la plataforma marítima se resume en una subida en la boca, proporcional al viento y con 9 horas de demora. Es un supuesto, no una cuenta, y es <strong>lo que más falla</strong>: ver abajo.</li>
     <li>No hay lluvia, olas, presión atmosférica ni agua que se desparrame sobre las islas.</li>
     <li>El Delta no existe: los ríos entran como un caudal en la punta.</li>
   </ul>
   <h3>Qué acierta y dónde se equivoca</h3>
-  <p>Con vientos supuestos pero razonables, en 1989, 2014 y 2023 el pico queda en el mismo orden de magnitud que lo publicado, con errores de entre 15 cm y 1 m (el peor, La Plata en 2023). <strong>Eso no valida el modelo</strong>: el viento lo elegimos nosotros y 5 km/h de más o de menos mueven el resultado cerca de medio metro. En septiembre de 2013, donde sí hay viento medido hora por hora, el modelo se queda muy abajo: el anemómetro de la costa marcaba viento flojo del sur y del sudoeste mientras el río subía a 2,91 m. La explicación más probable es que lo que empujaba el agua venía de más afuera (y que ya estaba alta antes de la ventana simulada), y este canal de juguete no lo ve. Con vientos muy fuertes, además, exagera.</p>
+  <p><strong>Para crecidas reales, este simulador suele quedar corto.</strong> Se lo comparó con 34 crecidas medidas en Buenos Aires entre 2018 y 2026 (picos de 2,80 m o más), usando el viento del reanálisis ERA5: en promedio dio <strong>0,9 m menos</strong> en Buenos Aires, 1,15 m menos en La Plata y 0,8 m menos en San Fernando.</p>
+  <p>La causa principal está identificada: lo que llega desde afuera. Cuando a las mismas 34 crecidas se les pone en Torre Oyarvide la altura que realmente se midió, y el modelo solo calcula de ahí para adentro, el error medio del pico baja a 0,26 m en Buenos Aires, 0,18 m en La Plata y 0,31 m en San Fernando (ahí se pasa, unos 0,26 m en promedio). O sea: el canal hacia adentro funciona razonablemente; el mar supuesto, no. Esa variante necesita la altura medida río afuera, así que sirve para comprobar, no para jugar ni para pronosticar.</p>
+  <p>Los cuatro casos de arriba usan un viento elegido por nosotros, así que <strong>no validan nada</strong>: 5 km/h de más o de menos mueven el resultado cerca de medio metro. En septiembre de 2013, con el viento medido en la costa de Bernal, el modelo se queda muy abajo. Con vientos muy fuertes, en cambio, exagera: no hay islas que se inunden y absorban agua.</p>
   <p>Las alturas publicadas usan el cero de cada mareógrafo, que no es exactamente el mismo en todos lados; el modelo usa uno solo.</p>
   <h3>Fuentes</h3>
   <ul id="fuentes"></ul>
@@ -147,6 +154,7 @@
 <script src="logica.js"></script>
 <script src="casos.js"></script>
 <script src="era5.js"></script>
+<script src="observado.js"></script>
 <script>
 (function () {
   'use strict';
@@ -165,6 +173,36 @@
   ];
   const estado = Object.assign({ terreno: 1.5, pilotes: 1.8 }, LIBRE);
   let caso = null, elegido = 'libre', res = null, base = null, hora = 30, reloj = null, pendiente = false;
+
+  /* ---------- con el nivel medido en Oyarvide ---------- */
+  const O = window.SudestadaObservado, KM_BORDE = 155;
+  const SITIO = { riachuelo: 'riachuelo', sanfernando: 'sanfernando', laplata: 'laplata' };
+  function conMedido(id) {
+    const m = O.casos[id];
+    if (!m) return null;
+    const w = window.SudestadaEra5.SERIES[id];
+    const r = S.simular({ horas: m.obs.oyarvide.length - 1, previo: 0, cada: 1, sinPerfil: true, caudal: 0,
+      viento: S.vientoSerie(w.vel, w.dir), puntos: S.PUNTOS.filter(p => SITIO[p.id]),
+      borde: { km: KM_BORDE, nivel: S.serie(m.obs.oyarvide), media: O.media.oyarvide } });
+    const niveles = {};
+    for (const k in r.niveles) niveles[k] = r.niveles[k].map(v => v + O.media[k]);
+    return { t: r.t, niveles, obs: m.obs };
+  }
+  let medido = null;
+  function dibujarMedido() {
+    const { g, w, h } = lienzo($('medido'), 190);
+    const desde = 72, hasta = 144, recortar = a => a.slice(desde, hasta + 1);
+    const xs = recortar(medido.t).map(t => t - desde);
+    const era = window.SudestadaEra5.SERIES[caso.id], v = S.vientoSerie(era.vel, era.dir);
+    const libre = S.simular({ horas: hasta - desde, previo: desde, cada: 1, sinPerfil: true, viento: t => v(t + desde),
+      marea: { pleamar: estado.pleamar }, puntos: [{ id: 'b', km: 280 }] }).niveles.b;
+    const obs = recortar(medido.obs.riachuelo), mod = recortar(medido.niveles.riachuelo);
+    const [a, b] = rango([obs, mod, libre]);
+    const { X, Y } = ejes(g, w, h, a, b, hasta - desde, 24, ' h');
+    linea(g, xs, libre, X, Y, '#9bb3bf', true);
+    linea(g, xs, mod, X, Y, '#4fa8d8');
+    linea(g, xs, obs, X, Y, '#f0a64a');
+  }
 
   /* ---------- controles ---------- */
   const CONTROLES = {
@@ -268,6 +306,8 @@
     $('necesario').textContent = '';
     $('c-filas').innerHTML = '';
     const vistos = {}, era = {};
+    medido = conMedido(c.id);
+    $('th-medido').hidden = $('c-medido').hidden = !medido;
     c.publicado.forEach(d => {
       const km = d.punto === 'bernal' ? c.serie.km : S.PUNTOS.find(p => p.id === d.punto).km;
       if (!vistos[km]) {
@@ -286,6 +326,10 @@
       const tr = document.createElement('tr');
       if (!era[km]) { const r = window.SudestadaEra5.pico(S, c.id, km); era[km] = num(r.min) + ' a ' + num(r.max) + ' m'; }
       const celdas = [d.que, num(d.valor) + ' m', vistos[km].texto, (dif >= 0 ? '+' : '−') + num(Math.abs(dif)) + ' m', era[km]];
+      if (medido) {
+        const pico = Math.max(...medido.niveles[d.punto].slice(72, 145));
+        celdas.push(num(pico) + ' m');
+      }
       celdas.forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.appendChild(td); });
       const a = document.createElement('a');
       a.href = C.FUENTES[d.fuente].url; a.textContent = ' [fuente]'; a.rel = 'noopener';
@@ -298,6 +342,7 @@
     $('c-serie').hidden = !c.serie;
     $('c-necesario').hidden = !!c.serie;
     if (c.serie) dibujarSerie();
+    if (medido) dibujarMedido();
   }
 
   $('calcular').addEventListener('click', () => {
@@ -551,6 +596,7 @@
     if (window.innerWidth === anchoPrevio) return;
     anchoPrevio = window.innerWidth; dibujar(); dibujarCurvas();
     if (caso && caso.serie) dibujarSerie();
+    if (caso && medido) dibujarMedido();
   });
 
   Object.values(C.FUENTES).forEach(f => {
@@ -558,6 +604,8 @@
     a.href = f.url; a.textContent = f.texto; a.rel = 'noopener'; li.appendChild(a); $('fuentes').appendChild(li);
   });
   [['Santamaría-Aguilar y otros (2017), Frontiers in Marine Science 4:380: marea y niveles en Buenos Aires', 'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2017.00380/pdf'],
+   ['INA, sistema de alerta: alturas horarias medidas (Oyarvide, La Plata, Buenos Aires, San Fernando)', 'https://alerta.ina.gob.ar/'],
+   ['ERA5 (ECMWF / Copernicus), viento horario bajado de Open-Meteo, CC BY 4.0', 'https://open-meteo.com/en/docs/historical-weather-api'],
    ['Wikipedia, Río de la Plata: dimensiones del estuario', 'https://es.wikipedia.org/wiki/R%C3%ADo_de_la_Plata']].forEach(([t, u]) => {
     const li = document.createElement('li'), a = document.createElement('a');
     a.href = u; a.textContent = t; a.rel = 'noopener'; li.appendChild(a); $('fuentes').appendChild(li);

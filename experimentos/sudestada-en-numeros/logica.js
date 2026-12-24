@@ -32,7 +32,7 @@
     oceanoT: 9,           // h de demora de esa respuesta (supuesto)
     oceanoGrados: 150,    // rumbo que más apila agua en la boca (supuesto)
     mareaBoca: 0.28,      // m, amplitud semidiurna en la boca (ajustada)
-    cero: 0.55,           // m: nivel medio sobre el cero de las alturas (supuesto)
+    cero: 0.77,           // m: para que el nivel medio en Buenos Aires, con marea, dé el medido 2018-2026 (0,96 m)
     periodoM2: 12.42,
     periodoO1: 25.82
   };
@@ -145,9 +145,27 @@
     return [i, f - i];
   }
 
+  /* Serie horaria con huecos (null) a función de la hora, interpolando. */
+  function serie(valores) {
+    const idx = [];
+    valores.forEach((v, i) => { if (v !== null) idx.push(i); });
+    let j = 1;
+    return function (t) {
+      if (t <= idx[0]) return valores[idx[0]];
+      if (j >= idx.length || idx[j - 1] > t) j = 1;
+      while (j < idx.length && idx[j] < t) j++;
+      if (j >= idx.length) return valores[idx[idx.length - 1]];
+      const a = idx[j - 1], b = idx[j];
+      return valores[a] + (valores[b] - valores[a]) * (t - a) / (b - a);
+    };
+  }
+
   /* Corre una simulación.
      opc: { horas, previo, cada, viento(t)->tau, caudal, marea: {factor, pleamar},
-            puntos, parametros } */
+            puntos, parametros, borde }
+     Con borde = { km, nivel(t), media } el canal empieza en ese km y ahí se impone
+     la altura medida (menos su promedio): no se usan ni la marea ni el océano
+     supuestos, y la salida es el apartamiento respecto del nivel medio de cada lugar. */
   function simular(opc) {
     const p = Object.assign({}, BASE, opc.parametros || {});
     const horas = opc.horas === undefined ? 96 : opc.horas;
@@ -157,11 +175,19 @@
     const viento = opc.viento || (() => [0, 0]);
     const puntos = opc.puntos || PUNTOS;
     const cada = opc.cada || 0.5;
-    const m = malla(p);
+    const borde = opc.borde;
+    const km0 = borde ? borde.km : 0;
+    const cero = borde ? 0 : p.cero;
+    const m = malla(!borde ? p : Object.assign({}, p, {
+      largoKm: p.largoKm - km0,
+      celdas: Math.round(p.celdas * (p.largoKm - km0) / p.largoKm),
+      ancho: x => (p.ancho || anchoKm)(x + km0),
+      hondo: x => (p.hondo || profundidad)(x + km0)
+    }));
     const est = { eta: new Float64Array(m.N), Q: new Float64Array(m.N + 1) };
     for (let j = 1; j <= m.N; j++) est.Q[j] = -caudal;
 
-    const idx = puntos.map(pt => indiceKm(m, pt.km));
+    const idx = puntos.map(pt => indiceKm(m, pt.km - km0));
     const salida = { t: [], niveles: {}, perfil: [], viento: [], boca: [], x: Array.from(m.x) };
     puntos.forEach(pt => { salida.niveles[pt.id] = []; });
 
@@ -174,12 +200,12 @@
       const th = (k - nPrev) * cada;
       if (k >= nPrev) {
         salida.t.push(th);
-        salida.boca.push(est.eta[0] + p.cero);
+        salida.boca.push(est.eta[0] + cero);
         salida.viento.push(viento(th));
-        if (!opc.sinPerfil) salida.perfil.push(Array.from(est.eta, e => e + p.cero));
+        if (!opc.sinPerfil) salida.perfil.push(Array.from(est.eta, e => e + cero));
         puntos.forEach((pt, n) => {
           const [i, a] = idx[n];
-          salida.niveles[pt.id].push(p.cero + est.eta[i] * (1 - a) + est.eta[i + 1] * a);
+          salida.niveles[pt.id].push(cero + est.eta[i] * (1 - a) + est.eta[i + 1] * a);
         });
       }
       if (k === nTot) break;
@@ -193,7 +219,8 @@
           (Math.cos(2 * Math.PI * w / p.periodoM2) + 0.25 * Math.cos(2 * Math.PI * w / p.periodoO1));
         // la marea entra de a poco durante el arranque para no generar un golpe
         const suave = previo > 0 ? Math.max(0, Math.min(1, (t + previo) / 24)) : 1;
-        paso(m, est, dt, p.cf, proyectar(tau, p.ejeGrados), astro * suave + oceano, caudal);
+        const enBorde = borde ? borde.nivel(t) - borde.media : astro * suave + oceano;
+        paso(m, est, dt, p.cf, proyectar(tau, p.ejeGrados), enBorde, caudal);
       }
     }
     return salida;
@@ -246,7 +273,7 @@
   const api = {
     G, RHO_AGUA, RHO_AIRE, BASE, PERFIL, PUNTOS,
     anchoKm, profundidad, arrastre, tension, proyectar, vientoEscenario, vientoSerie,
-    malla, paso, indiceKm, simular, maximo, rangoPorFase, vientoNecesario
+    malla, paso, indiceKm, serie, simular, maximo, rangoPorFase, vientoNecesario
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.Sudestada = api;

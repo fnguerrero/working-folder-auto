@@ -4,6 +4,8 @@ const assert = require('node:assert');
 const S = require('../logica.js');
 const C = require('../casos.js');
 const E = require('../era5.js');
+const O = require('../observado.js');
+const V = require('../validacion/validar.js');
 
 const cerca = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} ${a} vs ${b} (tol ${tol})`);
 /* Canal rectangular uniforme para comparar contra soluciones conocidas. */
@@ -102,10 +104,31 @@ test('más intensidad y más descarga, más nivel', () => {
   assert.ok(alto.niveles.tigre[20] > bajo.niveles.tigre[20] + 0.1);
 });
 
-test('la marea sola queda en el rango habitual de Buenos Aires', () => {
-  const s = S.simular({ horas: 72 }).niveles.riachuelo;
-  // rango habitual publicado: 0,30 a 1,29 m
-  assert.ok(Math.min(...s) > 0.25 && Math.max(...s) < 1.35, `${Math.min(...s)} a ${Math.max(...s)}`);
+test('sin viento, Buenos Aires oscila alrededor del nivel medio medido', () => {
+  const s = S.simular({ horas: 720 }).niveles.riachuelo;
+  cerca(s.reduce((a, b) => a + b, 0) / s.length, O.media.riachuelo, 0.02, 'nivel medio');
+  const amplitud = Math.max(...s) - Math.min(...s);
+  assert.ok(amplitud > 0.6 && amplitud < 1.1, 'amplitud de marea ' + amplitud);
+});
+
+test('serie con huecos: interpola y no se sale de los extremos', () => {
+  const f = S.serie([null, 1, null, 3, null]);
+  assert.deepStrictEqual([0, 1, 2, 3, 9, 2].map(f), [1, 1, 2, 3, 3, 2]);
+});
+
+test('borde medido: río quieto afuera y sin viento, no se mueve nada adentro', () => {
+  const r = S.simular({ horas: 48, previo: 0, caudal: 0, borde: { km: 155, nivel: () => 0.8, media: 0.8 } });
+  for (const p of S.PUNTOS.filter(p => p.km > 155)) for (const v of r.niveles[p.id]) cerca(v, 0, 1e-12, p.id);
+});
+
+test('borde medido: en las crecidas de 2018-2026 el error viene sobre todo del mar supuesto', () => {
+  const r = V.validar(155);
+  assert.ok(V.eventos >= 30);
+  for (const id of ['laplata', 'riachuelo', 'sanfernando']) {
+    assert.ok(r[id].libre.sesgo < -0.5, id + ': el modelo libre queda corto');
+    assert.ok(r[id].borde.errorAbs < 0.35, id + ': con el borde medido ' + r[id].borde.errorAbs);
+    assert.ok(r[id].borde.errorAbs < r[id].oyarvide.errorAbs, id + ': mejor que copiar Oyarvide');
+  }
 });
 
 test('tensión del viento: nula en calma, rumbo y magnitud conocidos', () => {
@@ -155,11 +178,11 @@ test('2013: el modelo con el viento de la costa se queda corto (limitación cono
   assert.ok(S.maximo(r.niveles.b, r.t, 66, 84).valor < 2.91 - 0.8);
 });
 
-test('con viento ERA5: 2013 se acerca, 1989 y 2014 quedan algo cortos y 2023 muy corto', () => {
+test('con viento ERA5: 2013 y 2014 dan cerca, 1989 algo corto y 2023 muy corto', () => {
   for (const w of Object.values(E.SERIES)) assert.strictEqual(w.vel.length, w.dir.length);
   const medio = (id, km) => E.pico(S, id, km, 4).medio;
   cerca(medio('2013', 265), 2.91, 0.4, '2013');
   cerca(medio('1989', 280), 4.06, 0.8, '1989');
   cerca(medio('2014', 306), 3.40, 0.6, '2014');
-  assert.ok(medio('2023', 280) < 3.62 - 0.9, '2023 (limitación conocida)');
+  assert.ok(medio('2023', 280) < 3.62 - 0.75, '2023 (limitación conocida)');
 });
