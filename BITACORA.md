@@ -2,6 +2,11 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-24 (de día)
+- **Sombras** (juegos, nuevo, terminado): unir cada figura con su sombra. Probar: https://fnguerrero.github.io/working-folder-auto/juegos/sombras/
+- **La sudestada en números** (experimentos, terminado): borde con nivel medido y validación contra datos del INA; 20 tests. El nivel medio subió 0,22 m. Probar: https://fnguerrero.github.io/working-folder-auto/experimentos/sudestada-en-numeros/
+- **Paginación con el cronómetro en la mano** (escritos, nuevo, terminado): OFFSET contra keyset, medido en SQL Server. Probar: https://fnguerrero.github.io/working-folder-auto/escritos/paginacion-con-cronometro/
+
 ## 2026-12-24
 - **Arbolito** (juegos, nuevo, terminado): para Valentín; colgar adornos, encender la estrella, abrir regalos y hacer nevar. Verif: e2e a 360 y 1280 px en silencio. No probado: el sonido ni un celular físico. Probar: https://fnguerrero.github.io/working-folder-auto/juegos/arbolito/
 - Sin pedidos `noche` abiertos en los tres repos.
