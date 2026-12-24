@@ -768,5 +768,19 @@
     "detalle": "Un arbolito grande para los más chicos: cada toque cuelga un adorno, la estrella toca «Jingle Bells», los regalos esconden juguetes y en el cielo nieva. Sin puntaje ni derrota.",
     "destacado": false,
     "actualizado": "2026-12-24"
+  },
+  {
+    "slug": "sombras",
+    "nombre": "Sombras",
+    "categoria": "juegos",
+    "descripcion": "Llevar cada animal o juguete hasta su sombra, arrastrando o tocando. Sin puntaje ni perder.",
+    "estado": "terminado",
+    "probar": "juegos/sombras/",
+    "desde": "2026-12-24",
+    "icono": "🧸",
+    "para": "3+",
+    "detalle": "Tres animales o juguetes y tres sombras: se arrastra cada uno hasta la suya, o se toca la pieza y después la sombra. Al completar hay festejo y arranca solo otra ronda.",
+    "destacado": false,
+    "actualizado": "2026-12-24"
   }
 ]

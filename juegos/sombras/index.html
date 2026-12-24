@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sombras</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%A7%B8%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-family:system-ui,sans-serif; }
+  body { background:linear-gradient(#a8e0ff, #e8f7ff); }
+  /* Vertical: sombras a la izquierda y piezas a la derecha. Apaisado: sombras arriba y piezas abajo. */
+  main { display:grid; grid-template-columns:1fr 1fr; height:100%; height:100dvh; padding:3vmin; gap:4vmin; }
+  .fila { display:grid; grid-template-rows:repeat(3,1fr); gap:3vmin; min-width:0; min-height:0; }
+  @media (orientation:landscape) {
+    main { grid-template-columns:1fr; grid-template-rows:1fr 1fr; padding:4vmin; }
+    .fila { grid-template-rows:1fr; grid-template-columns:repeat(3,1fr); }
+  }
+  button { position:relative; border:0; background:none; min-width:0; min-height:0; container-type:size; cursor:pointer; border-radius:8vmin; font:inherit; }
+  button:focus-visible { outline:6px solid #1d4ed8; outline-offset:-6px; }
+  .dibujo { position:absolute; inset:0; display:grid; place-items:center; font-size:68cqmin; line-height:1; pointer-events:none; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; }
+  .sombra { background:rgba(255,255,255,.65); border:4px dashed #7aa7c7; }
+  .sombra .dibujo { filter:brightness(0); opacity:.35; }
+  .sombra.llena { background:#fff3b0; border:4px solid #f2b705; }
+  .sombra.llena .dibujo { filter:none; opacity:1; animation:salta .5s ease; }
+  .sombra.no { animation:no .4s ease; }
+  .pieza { cursor:grab; z-index:1; transition:transform .25s ease; }
+  .pieza .dibujo { filter:drop-shadow(0 .8vmin .6vmin rgba(0,0,0,.25)); transition:scale .15s; }
+  .pieza.agarrada { transition:none; z-index:3; cursor:grabbing; outline:none; }
+  .pieza.agarrada .dibujo { scale:1.15; }
+  .pieza.elegida { background:rgba(255,255,255,.85); box-shadow:0 0 0 6px #ff8a3d inset; }
+  .pieza.elegida .dibujo { animation:late .9s ease-in-out infinite; }
+  .pieza.volando { z-index:2; }
+  .pieza.puesta { visibility:hidden; }
+  main.festejo .sombra .dibujo { animation:baila .8s ease-in-out infinite; }
+  .confeti { position:fixed; top:-10vmin; font-size:7vmin; pointer-events:none; z-index:5; animation:cae linear forwards; }
+  #aviso { position:absolute; top:0; left:0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  @keyframes salta { 40% { transform:scale(1.25) rotate(-8deg); } 70% { transform:rotate(6deg); } }
+  @keyframes late { 50% { transform:scale(1.12); } }
+  @keyframes no { 25% { transform:translateX(-7px) rotate(-3deg); } 75% { transform:translateX(7px) rotate(3deg); } }
+  @keyframes baila { 25% { transform:translateY(-8%) rotate(-10deg); } 75% { transform:translateY(-8%) rotate(10deg); } }
+  @keyframes cae { to { transform:translateY(125vh) rotate(540deg); } }
+  @media (prefers-reduced-motion:reduce) {
+    .pieza { transition:none; }
+    .dibujo, .sombra, .pieza.elegida .dibujo, main.festejo .sombra .dibujo { animation:none !important; }
+    .confeti { display:none; }
+  }
+</style>
+</head>
+<body>
+<main id="escena" aria-label="Llevá cada dibujo hasta su sombra">
+  <div class="fila" id="sombras"></div>
+  <div class="fila" id="piezas"></div>
+</main>
+<p id="aviso" aria-live="polite"></p>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var mudo = q.has('mudo');
+  var ESPERA = Number(q.get('espera')) || 3500; // ms de festejo antes de la ronda nueva
+
+  // Siluetas bien distintas entre sí.
+  var COSAS = [
+    ['🐘', 'elefante'], ['🦒', 'jirafa'], ['🐇', 'conejo'], ['🐢', 'tortuga'], ['🦆', 'pato'], ['🐟', 'pez'],
+    ['🦋', 'mariposa'], ['🐈', 'gato'], ['🐕', 'perro'], ['🐌', 'caracol'], ['🦖', 'dinosaurio'], ['🐙', 'pulpo'],
+    ['🚗', 'auto'], ['✈️', 'avión'], ['🧸', 'osito'], ['🚂', 'tren'], ['⛵', 'barco'], ['🚀', 'cohete'],
+    ['🚲', 'bici'], ['🚁', 'helicóptero']
+  ];
+
+  var escena = document.getElementById('escena');
+  var cajaSombras = document.getElementById('sombras');
+  var cajaPiezas = document.getElementById('piezas');
+  var aviso = document.getElementById('aviso');
+  var audio = null, elegida = null, ronda = 0, puestas = 0, festejando = false, anteriores = [];
+  var dedos = new Map(); // pointerId -> arrastre en curso (acepta varios dedos a la vez)
+
+  // ---------- sonido ----------
+  function tonos(lista, tipo) {
+    if (mudo) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var t0 = audio.currentTime + .02;
+      lista.forEach(function (n) { // [frecuencia inicial, final, duración, desfase]
+        var o = audio.createOscillator(), g = audio.createGain(), t = t0 + n[3];
+        o.type = tipo || 'triangle';
+        o.frequency.setValueAtTime(n[0], t); o.frequency.exponentialRampToValueAtTime(n[1], t + n[2]);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + n[2] + .02);
+      });
+    } catch (e) { /* sin audio sigue andando */ }
+  }
+  function decir(texto) {
+    aviso.textContent = texto;
+    if (mudo || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-AR'; u.rate = .9; u.pitch = 1.2; speechSynthesis.speak(u);
+    } catch (e) { /* sin voz sigue andando */ }
+  }
+  var SON = {
+    agarrar: function () { tonos([[420, 620, .1, 0]]); },
+    bien: function () { tonos([[523, 523, .15, 0], [659, 659, .15, .12], [784, 784, .3, .24]]); },
+    casi: function () { tonos([[260, 200, .18, 0]], 'sine'); }, // suave, no suena a error
+    fiesta: function () { tonos([[523, 523, .18, .45], [659, 659, .18, .63], [784, 784, .18, .81], [1047, 1047, .5, .99], [784, 784, .15, 1.55], [1047, 1047, .6, 1.72]]); }
+  };
+
+  // ---------- ronda ----------
+  function mezclar(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function boton(clase, cosa, etiqueta) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = clase; b.dataset.item = cosa[1];
+    b.setAttribute('aria-label', etiqueta + cosa[1]);
+    b.innerHTML = '<span class="dibujo" aria-hidden="true">' + cosa[0] + '</span>';
+    return b;
+  }
+  function nuevaRonda() {
+    var teniaFoco = escena.contains(document.activeElement);
+    var tres = mezclar(COSAS.filter(function (c) { return anteriores.indexOf(c[1]) === -1; })).slice(0, 3);
+    anteriores = tres.map(function (c) { return c[1]; });
+    ronda++; puestas = 0; elegida = null; festejando = false; dedos.clear();
+    escena.classList.remove('festejo'); escena.dataset.ronda = ronda;
+    document.querySelectorAll('.confeti').forEach(function (c) { c.remove(); });
+    cajaSombras.textContent = ''; cajaPiezas.textContent = '';
+    tres.forEach(function (c) { cajaSombras.appendChild(ponerSombra(c)); });
+    // Las piezas nunca quedan en el mismo orden que las sombras: si no, se resuelve en línea recta.
+    var orden = tres.slice();
+    while (orden.every(function (c, i) { return c === tres[i]; })) mezclar(orden);
+    orden.forEach(function (c) { cajaPiezas.appendChild(ponerPieza(c)); });
+    if (teniaFoco) cajaPiezas.firstChild.focus();
+  }
+
+  function elegir(p) {
+    if (elegida) { elegida.classList.remove('elegida'); elegida.setAttribute('aria-pressed', 'false'); }
+    elegida = p;
+    if (p) { p.classList.add('elegida'); p.setAttribute('aria-pressed', 'true'); }
+  }
+
+  function encajar(pieza, sombra) {
+    if (pieza === elegida) elegir(null);
+    pieza.dataset.puesta = '1'; sombra.dataset.llena = '1'; pieza.disabled = true;
+    pieza.classList.remove('agarrada'); pieza.classList.add('volando');
+    var a = pieza.getBoundingClientRect(), d = sombra.getBoundingClientRect(), m = correccion(pieza);
+    pieza.style.transform = 'translate(' + (m.x + d.left + d.width / 2 - a.left - a.width / 2) + 'px,' + (m.y + d.top + d.height / 2 - a.top - a.height / 2) + 'px)';
+    var estaRonda = ronda;
+    setTimeout(function () {
+      if (estaRonda !== ronda) return;
+      pieza.classList.add('puesta'); sombra.classList.add('llena');
+      sombra.setAttribute('aria-label', sombra.dataset.item + ', en su lugar');
+    }, 260);
+    puestas++; SON.bien(); decir('¡' + sombra.dataset.item + '!');
+    if (puestas === 3) festejar();
+  }
+  function correccion(el) { // translate ya aplicado, para sumarlo al destino
+    var t = getComputedStyle(el).transform;
+    if (!t || t === 'none') return { x: 0, y: 0 };
+    var m = new DOMMatrixReadOnly(t);
+    return { x: m.m41, y: m.m42 };
+  }
+
+  function festejar() {
+    festejando = true;
+    var estaRonda = ronda;
+    setTimeout(function () {
+      if (estaRonda !== ronda) return;
+      escena.classList.add('festejo'); SON.fiesta(); decir('¡Muy bien!');
+      var cosas = ['🎉', '⭐', '🎈', '✨', '🌟', '💛'];
+      for (var i = 0; i < 26; i++) {
+        var c = document.createElement('span');
+        c.className = 'confeti'; c.setAttribute('aria-hidden', 'true'); c.textContent = cosas[i % cosas.length];
+        c.style.left = Math.random() * 92 + 'vw';
+        c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+        c.style.animationDelay = Math.random() * .7 + 's';
+        document.body.appendChild(c);
+      }
+    }, 300);
+    setTimeout(nuevaRonda, ESPERA);
+  }
+
+  function probar(pieza, sombra) {
+    if (sombra.dataset.item === pieza.dataset.item) { encajar(pieza, sombra); return true; }
+    sombra.classList.remove('no'); void sombra.offsetWidth; sombra.classList.add('no');
+    SON.casi();
+    return false;
+  }
+
+  function ponerSombra(cosa) {
+    var s = boton('sombra', cosa, 'Sombra de ');
+    function tocar() {
+      if (festejando || s.dataset.llena) return;
+      if (!elegida) { s.classList.remove('no'); void s.offsetWidth; s.classList.add('no'); SON.casi(); return; }
+      var p = elegida;
+      var conTeclado = document.activeElement === s;
+      if (probar(p, s) && conTeclado) siguienteFoco();
+    }
+    s.addEventListener('pointerdown', function (e) { e.preventDefault(); tocar(); });
+    s.addEventListener('click', function (e) { if (e.detail === 0) tocar(); }); // teclado y lectores de pantalla
+    return s;
+  }
+  function siguienteFoco() {
+    var p = cajaPiezas.querySelector('.pieza:not([data-puesta])');
+    if (p) p.focus();
+  }
+
+  function ponerPieza(cosa) {
+    var p = boton('pieza', cosa, '');
+    p.setAttribute('aria-pressed', 'false');
+    p.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (festejando || p.dataset.puesta || p.classList.contains('agarrada') || e.button > 0) return;
+      try { p.setPointerCapture(e.pointerId); } catch (err) { /* puntero sintético */ }
+      var m = correccion(p);
+      p.classList.add('agarrada');
+      p.style.transform = 'translate(' + m.x + 'px,' + m.y + 'px)';
+      dedos.set(e.pointerId, { p: p, x: e.clientX, y: e.clientY, dx: m.x, dy: m.y, movio: false });
+      SON.agarrar();
+    });
+    p.addEventListener('pointermove', function (e) {
+      var a = dedos.get(e.pointerId);
+      if (!a || a.p !== p) return;
+      var x = e.clientX - a.x, y = e.clientY - a.y;
+      if (Math.hypot(x, y) > 14) a.movio = true; // un dedo chiquito se mueve un poco al tocar
+      p.style.transform = 'translate(' + (a.dx + x) + 'px,' + (a.dy + y) + 'px)';
+    });
+    function soltar(e, cancelado) {
+      var a = dedos.get(e.pointerId);
+      if (!a || a.p !== p) return;
+      dedos.delete(e.pointerId);
+      p.classList.remove('agarrada');
+      if (!cancelado && !a.movio) { // toque: elegir la pieza y después tocar la sombra
+        p.style.transform = '';
+        elegir(p); decir(p.dataset.item);
+        return;
+      }
+      if (!cancelado) {
+        var r = p.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cerca = null, menor = Infinity;
+        cajaSombras.querySelectorAll('.sombra:not([data-llena])').forEach(function (s) {
+          var d = s.getBoundingClientRect();
+          // margen generoso: vale soltar cerca, no hace falta puntería
+          if (cx < d.left - d.width * .15 || cx > d.right + d.width * .15 || cy < d.top - d.height * .15 || cy > d.bottom + d.height * .15) return;
+          var dist = s.dataset.item === p.dataset.item ? -1 : Math.hypot(cx - d.left - d.width / 2, cy - d.top - d.height / 2);
+          if (dist < menor) { menor = dist; cerca = s; }
+        });
+        if (cerca && probar(p, cerca)) return;
+      }
+      p.style.transform = ''; // vuelve a su lugar
+    }
+    p.addEventListener('pointerup', function (e) { soltar(e, false); });
+    p.addEventListener('pointercancel', function (e) { soltar(e, true); });
+    p.addEventListener('lostpointercapture', function (e) { soltar(e, true); });
+    p.addEventListener('click', function (e) {
+      if (e.detail !== 0 || festejando || p.dataset.puesta) return;
+      elegir(p); decir(p.dataset.item);
+      var s = cajaSombras.querySelector('.sombra:not([data-llena])');
+      if (s) s.focus();
+    });
+    return p;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (e.key === 'Escape') { elegir(null); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.repeat) { e.preventDefault(); return; }
+    if (!paso) return;
+    e.preventDefault();
+    var bs = Array.prototype.filter.call(escena.querySelectorAll('button'), function (b) { return !b.dataset.puesta && !b.dataset.llena; });
+    if (!bs.length) return;
+    var i = bs.indexOf(document.activeElement);
+    bs[i < 0 ? 0 : (i + paso + bs.length) % bs.length].focus();
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  nuevaRonda();
+})();
+</script>
+</body>
+</html>
