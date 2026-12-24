@@ -754,5 +754,19 @@
     "detalle": "Cuatro arbustos grandes que esconden ocho animales. Al tocar sale uno con su sonido y su nombre, y a los pocos segundos se vuelve a esconder. Sin puntaje ni forma de perder, y acepta varios dedos.",
     "destacado": false,
     "actualizado": "2026-12-08"
+  },
+  {
+    "slug": "arbolito",
+    "nombre": "Arbolito",
+    "categoria": "juegos",
+    "descripcion": "Arbolito de Navidad para tocar: colgar adornos, encender la estrella, abrir regalos y hacer nevar.",
+    "estado": "terminado",
+    "probar": "juegos/arbolito/",
+    "desde": "2026-12-24",
+    "icono": "🎄",
+    "para": "1+",
+    "detalle": "Un arbolito grande para los más chicos: cada toque cuelga un adorno, la estrella toca «Jingle Bells», los regalos esconden juguetes y en el cielo nieva. Sin puntaje ni derrota.",
+    "destacado": false,
+    "actualizado": "2026-12-24"
   }
 ]

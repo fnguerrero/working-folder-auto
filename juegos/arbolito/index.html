@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Arbolito</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<style>
+  * { margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:linear-gradient(#101b4d, #3a4f9a); touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-family:system-ui,sans-serif; }
+  svg { display:block; width:100%; height:100%; height:100dvh; overflow:visible; }
+  text { pointer-events:none; text-anchor:middle; dominant-baseline:central; }
+  .adorno, .copo, .juguete { transform-box:fill-box; transform-origin:center; }
+  .adorno { pointer-events:none; animation:colgar .45s cubic-bezier(.2,1.8,.4,1); }
+  .copo { pointer-events:none; animation:caer 1.4s ease-in forwards; }
+  .luz { pointer-events:none; animation:titilar 1.8s ease-in-out infinite; }
+  .fiesta .luz { animation-duration:.3s; }
+  #estrella { cursor:pointer; outline:none; }
+  #estrella polygon { transform-box:fill-box; transform-origin:center; }
+  .fiesta #estrella polygon { animation:girar .8s linear infinite; }
+  .regalo { cursor:pointer; outline:none; }
+  .tapa { transform-box:fill-box; transform-origin:left bottom; transition:transform .3s ease-out, opacity .3s .1s; }
+  .juguete { opacity:0; transform:translateY(8px) scale(.3); transition:transform .35s cubic-bezier(.2,1.6,.4,1), opacity .2s; }
+  .regalo.abierto .tapa { transform:translate(-6px,-16px) rotate(-50deg); opacity:0; }
+  .regalo.abierto .juguete { opacity:1; transform:none; }
+  @keyframes colgar { from { transform:scale(0) rotate(-40deg); } }
+  @keyframes caer { to { transform:translateY(18px) rotate(180deg); opacity:0; } }
+  @keyframes titilar { 50% { opacity:.25; } }
+  @keyframes girar { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .adorno, .luz, .copo, .fiesta #estrella polygon { animation:none; } .tapa, .juguete { transition:none; } }
+</style>
+</head>
+<body>
+<svg id="escena" viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet" aria-label="Arbolito: tocá para colgar adornos">
+  <rect x="-200" y="138" width="500" height="200" fill="#eef4ff"/>
+  <rect x="44" y="112" width="12" height="28" rx="2" fill="#7a4a26"/>
+  <g id="arbol" fill="#1f8a4c">
+    <path d="M50 56 L94 122 Q50 134 6 122 Z"/>
+    <path d="M50 36 L86 93 Q50 104 14 93 Z" fill="#25a05a"/>
+    <path d="M50 18 L76 63 Q50 72 24 63 Z" fill="#2cb567"/>
+  </g>
+  <g id="luces"></g>
+  <g id="adornos"></g>
+  <g id="estrella" role="button" tabindex="0" aria-label="Estrella">
+    <circle cx="50" cy="16" r="13" fill="transparent"/>
+    <polygon points="50,6 52.9,12.5 60,13.2 54.7,18 56.2,25 50,21.4 43.8,25 45.3,18 40,13.2 47.1,12.5" fill="#ffd23f" stroke="#fff3b0" stroke-width="1"/>
+  </g>
+  <g id="regalos"></g>
+  <g id="nieve"></g>
+</svg>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var mudo = q.has('mudo');
+  var ESPERA = Number(q.get('espera')) || 4000; // ms hasta que se cierra un regalo
+  var MAXIMO = 40; // adornos a la vez; después se caen los más viejos
+  var NS = 'http://www.w3.org/2000/svg';
+  var ADORNOS = ['🔴', '🔵', '🟡', '🟣', '⭐', '🔔', '🎀', '🍭', '🍬', '❄️', '🦌', '🎅'];
+  var JUGUETES = ['🧸', '🚂', '⚽', '🦆', '🚗', '🥁', '🦖', '🚀'];
+  var svg = document.getElementById('escena');
+  var audio = null, cuenta = 0;
+
+  function el(nombre, attrs, padre) {
+    var e = document.createElementNS(NS, nombre);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+
+  // notas: [frecuencia, desfase, duración]
+  function tocarNotas(notas) {
+    if (mudo) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var t0 = audio.currentTime + .02;
+      notas.forEach(function (n) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = t0 + n[1];
+        o.type = 'triangle'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + n[2] + .02);
+      });
+    } catch (e) { /* sin audio sigue andando */ }
+  }
+
+  [[41,38],[57,44],[36,56],[50,61],[64,57],[30,77],[45,84],[60,82],[72,86],[24,108],[39,115],[54,117],[68,111],[80,116]].forEach(function (p, i) {
+    var c = el('circle', { cx: p[0], cy: p[1], r: 1.5, 'class': 'luz', fill: ['#ffe45c', '#ff6b6b', '#6bd5ff', '#ff9ff3'][i % 4] }, document.getElementById('luces'));
+    c.style.animationDelay = (i % 5) * .3 + 's';
+  });
+
+  var adornos = document.getElementById('adornos');
+  var ESCALA = [523, 587, 659, 784, 880, 1047];
+  function colgar(x, y) {
+    var t = el('text', { x: x, y: y, 'font-size': 9, 'class': 'adorno' }, adornos);
+    t.textContent = ADORNOS[Math.floor(Math.random() * ADORNOS.length)];
+    if (adornos.children.length > MAXIMO) adornos.removeChild(adornos.firstChild);
+    var f = ESCALA[cuenta++ % ESCALA.length];
+    tocarNotas([[f, 0, .4], [f * 2, .06, .3]]);
+  }
+
+  var nieve = document.getElementById('nieve');
+  function nevar(x, y) {
+    for (var i = 0; i < 5; i++) {
+      var t = el('text', { x: x + (Math.random() - .5) * 18, y: y + (Math.random() - .5) * 10, 'font-size': 3 + Math.random() * 4, fill: '#fff', 'class': 'copo' }, nieve);
+      t.textContent = '❄';
+      (function (n) { setTimeout(function () { n.remove(); }, 1500); })(t);
+    }
+    tocarNotas([[1568, 0, .15], [2093, .07, .2]]);
+  }
+
+  // Cascabeles (melodía de «Jingle Bells», de 1857, dominio público).
+  var relojFiesta = null, finMelodia = 0;
+  function fiesta() {
+    svg.classList.add('fiesta');
+    clearTimeout(relojFiesta);
+    relojFiesta = setTimeout(function () { svg.classList.remove('fiesta'); }, 3500);
+    if (Date.now() < finMelodia) return; // si ya suena, no se encima
+    finMelodia = Date.now() + 3200;
+    var E = 659, G = 784, C = 523, D = 587, t = 0;
+    tocarNotas([[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4]].map(function (n) {
+      var nota = [n[0], t, n[1] * .18 + .08]; t += n[1] * .18; return nota;
+    }));
+  }
+
+  var bolsa = [];
+  function juguete() {
+    if (!bolsa.length) bolsa = JUGUETES.slice().sort(function () { return Math.random() - .5; });
+    return bolsa.pop();
+  }
+
+  [[6, '#e8465a'], [39, '#3b82f6'], [72, '#f59e0b']].forEach(function (r, i) {
+    var x = r[0], color = r[1], reloj = null;
+    var g = el('g', { 'class': 'regalo', role: 'button', tabindex: '0', 'aria-label': 'Regalo ' + (i + 1) }, document.getElementById('regalos'));
+    el('rect', { x: x - 3, y: 111, width: 28, height: 36, fill: 'transparent' }, g);
+    var j = el('text', { x: x + 11, y: 120, 'font-size': 14, 'class': 'juguete' }, g);
+    el('rect', { x: x + 1, y: 128, width: 20, height: 17, rx: 1.5, fill: color }, g);
+    el('rect', { x: x + 9, y: 128, width: 4, height: 17, fill: '#fff' }, g);
+    var tapa = el('g', { 'class': 'tapa' }, g);
+    el('rect', { x: x - .5, y: 125, width: 23, height: 5, rx: 1.5, fill: color, stroke: '#fff', 'stroke-width': .8 }, tapa);
+    el('path', { d: 'M' + (x + 11) + ' 125 q-8 -7 -5 0 M' + (x + 11) + ' 125 q8 -7 5 0', stroke: '#fff', 'stroke-width': 1.5, fill: 'none' }, tapa);
+    g.abrir = function () {
+      if (!g.classList.contains('abierto')) { j.textContent = juguete(); g.classList.add('abierto'); }
+      tocarNotas([[392, 0, .15], [523, .1, .15], [659, .2, .15], [1047, .3, .5]]);
+      clearTimeout(reloj);
+      reloj = setTimeout(function () { g.classList.remove('abierto'); }, ESPERA);
+    };
+  });
+
+  function accion(objetivo, x, y) {
+    var regalo = objetivo.closest('.regalo');
+    if (regalo) regalo.abrir();
+    else if (objetivo.closest('#estrella')) fiesta();
+    else if (objetivo.closest('#arbol')) colgar(x, y);
+    else nevar(x, y);
+  }
+
+  // pointerdown: responde al toque aunque el dedo se arrastre, y acepta varios dedos a la vez.
+  // Se escucha en el documento para que también respondan los márgenes en pantalla apaisada.
+  document.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    var p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    accion(e.target, p.x, p.y);
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return;
+    e.preventDefault();
+    var foco = document.activeElement;
+    if (foco && foco.closest && (foco.closest('.regalo') || foco.closest('#estrella'))) accion(foco, 50, 16);
+    else colgar(30 + Math.random() * 40, 75 + Math.random() * 40);
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

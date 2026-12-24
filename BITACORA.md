@@ -2,6 +2,11 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-24
+- **Arbolito** (juegos, nuevo, terminado): para Valentín; colgar adornos, encender la estrella, abrir regalos y hacer nevar. Verif: e2e a 360 y 1280 px en silencio. No probado: el sonido ni un celular físico. Probar: https://fnguerrero.github.io/working-folder-auto/juegos/arbolito/
+- Sin pedidos `noche` abiertos en los tres repos.
+- Ideas nuevas: #22 (amigo invisible), #23 (HttpClient con cronómetro), #24 (crédito UVA).
+
 ## 2026-12-23
 - Noche salteada por consumo: semanal 91% supera el máximo de 80%.
 

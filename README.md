@@ -68,6 +68,7 @@ Trabaja directo sobre `main`. Si algo no te gusta, se mueve a `_archivo/`.
 | Plazo fijo, dólar o inflación | experimentos | Comparador histórico desde 2004: plazo fijo, dólar oficial, blue y pesos quietos contra la inflación, con gráfico y ventanas. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/experimentos/plazo-fijo-vs-dolar/) |
 | Async con el cronómetro en la mano | escritos | Cuánto cuesta de verdad un await en .NET: Task contra ValueTask, ConfigureAwait, sync-over-async bajo carga y asignaciones, medido en .NET 8 y 10. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/escritos/async-con-cronometro/) |
 | LINQ con el cronómetro en la mano | escritos | Qué cuesta cada operador de LINQ y cuándo un for le gana, medido en .NET 8, 9 y 10. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/escritos/linq-con-cronometro/) |
+| Arbolito | juegos | Arbolito de Navidad para Valentín: colgar adornos, encender la estrella, abrir regalos y hacer nevar. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/juegos/arbolito/) |
 
 ## La vitrina
 
