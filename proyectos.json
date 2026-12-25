@@ -796,5 +796,19 @@
     "detalle": "Siete capítulos con mediciones reales sobre un millón de filas: índices, filas repetidas por orden no determinista, altas y bajas entre páginas y exportaciones por lotes. Trae el código C# listo para un backend .NET.",
     "destacado": false,
     "actualizado": "2026-12-24"
+  },
+  {
+    "slug": "cors-en-criollo",
+    "nombre": "CORS en criollo",
+    "categoria": "herramientas",
+    "descripcion": "Pegás el error de CORS y ves la causa, si la petición pasa y la política de ASP.NET Core que hace falta.",
+    "estado": "terminado",
+    "probar": "herramientas/cors-en-criollo/",
+    "desde": "2026-12-25",
+    "icono": "🚧",
+    "para": "devs",
+    "detalle": "Reconoce los mensajes de Chrome, Edge y Firefox, explica por qué hay preflight y simula si la configuración de la API deja pasar la petición. Genera el C# de la política y el fetch equivalente.",
+    "destacado": false,
+    "actualizado": "2026-12-25"
   }
 ]

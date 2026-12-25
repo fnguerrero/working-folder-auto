@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CORS en criollo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%9A%A7%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#f4f4f1; --card:#fff; --fg:#1e1f1c; --muted:#6a6c64; --line:#e1e2db; --accent:#1f6f8b; --code:#eceee8; --ok:#2f7d4f; --mal:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131412; --card:#1c1e1a; --fg:#ebece6; --muted:#a0a398; --line:#30332c; --accent:#5cc4e4; --code:#121310; --ok:#7bd39b; --mal:#f0867a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.45; }
+  header, main { max-width:1000px; margin:0 auto; padding:0 16px; }
+  header { padding-top:18px; } h1 { margin:0; font-size:1.5rem; } h2 { margin:0 0 10px; font-size:1.05rem; } header p { margin:4px 0 0; color:var(--muted); }
+  main { padding-bottom:32px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  .campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+  label { font-weight:600; font-size:.85rem; display:grid; gap:4px; min-width:0; }
+  label.check { display:flex; align-items:center; gap:8px; min-height:40px; }
+  input:not([type=checkbox]), select, textarea { font:.9rem ui-monospace,Consolas,monospace; width:100%; min-height:40px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+  textarea { min-height:80px; resize:vertical; }
+  .veredicto { font-weight:700; font-size:1.05rem; margin:12px 0 4px; }
+  .ok { color:var(--ok); } .mal { color:var(--mal); }
+  ul { margin:6px 0; padding-left:20px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:.82rem; margin:6px 0; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:40px; }
+  p { margin:6px 0; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CORS en criollo</h1>
+  <p>Pegá el error rojo de la consola, o armá la petición y mirá si pasa y qué poner en Program.cs. Nada sale de tu navegador.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. ¿Qué dice el error?</h2>
+    <textarea id="error" aria-label="Error de la consola" placeholder="Access to fetch at 'https://...' from origin 'http://localhost:5173' has been blocked by CORS policy: ..."></textarea>
+    <div id="diag" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <h2>2. La petición del front</h2>
+    <div class="campos">
+      <label>URL de la página (front)<input id="front" value="http://localhost:5173"></label>
+      <label>URL de la API<input id="api" value="https://localhost:7001/api/turnos"></label>
+      <label>Método<select id="metodo"><option>GET</option><option selected>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option></select></label>
+      <label>Content-Type<select id="contentType"><option value="">(sin body)</option><option selected>application/json</option><option>text/plain</option><option>multipart/form-data</option><option>application/x-www-form-urlencoded</option></select></label>
+      <label>Headers propios (separados por coma)<input id="headers" value="Authorization"></label>
+      <label class="check"><input type="checkbox" id="credenciales"> Manda cookies (credentials: include)</label>
+    </div>
+    <div id="analisis" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <h2>3. Lo que responde hoy la API</h2>
+    <div class="campos">
+      <label>Orígenes permitidos<input id="origenes" value="http://localhost:5173/"></label>
+      <label>Métodos permitidos<input id="metodos" value="GET, POST"></label>
+      <label>Headers permitidos<input id="sheaders" value="content-type"></label>
+      <label>Status del OPTIONS<input id="status" type="number" value="204"></label>
+      <label class="check"><input type="checkbox" id="scred"> Permite credenciales</label>
+    </div>
+    <div id="simulacion" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <h2>4. La política que necesita (.NET)</h2>
+    <label>Headers de respuesta que el front tiene que leer (opcional)<input id="exponer" placeholder="Location, X-Total-Count"></label>
+    <pre id="cs"></pre>
+    <button id="copiar" type="button">Copiar C#</button>
+    <p><strong>El fetch equivalente:</strong></p>
+    <pre id="js"></pre>
+  </section>
+  <section class="panel">
+    <h2>Para no olvidarse</h2>
+    <ul>
+      <li>CORS lo aplica el navegador. Que ande en Postman o curl no prueba nada.</li>
+      <li>No protege la API: cualquiera puede llamarla fuera del navegador. La autorización va aparte.</li>
+      <li>Origen es esquema, host y puerto. Sin ruta y sin barra final.</li>
+      <li><code>mode: 'no-cors'</code> no arregla nada: la respuesta llega opaca y no la podés leer.</li>
+      <li>Para cookies entre sitios distintos hace falta además <code>SameSite=None; Secure</code>.</li>
+    </ul>
+  </section>
+</main>
+<script src="logica.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const crear = (tag, texto, clase) => { const e = document.createElement(tag); e.textContent = texto; if (clase) e.className = clase; return e; };
+  const items = l => { const u = document.createElement('ul'); u.append(...l.map(t => crear('li', t))); return u; };
+  function diag() {
+    const d = Cors.diagnosticar($('error').value);
+    $('diag').replaceChildren(...(d ? [crear('p', d.titulo, 'veredicto'), crear('p', d.causa), crear('p', 'Arreglo: ' + d.arreglo)] : []));
+  }
+  function pintar() {
+    const a = Cors.analizar({ front: $('front').value, api: $('api').value, metodo: $('metodo').value, headers: $('headers').value, contentType: $('contentType').value, credenciales: $('credenciales').checked });
+    if (a.error) {
+      $('analisis').replaceChildren(crear('p', a.error, 'veredicto mal'));
+      $('simulacion').replaceChildren(); $('cs').textContent = ''; $('js').textContent = ''; return;
+    }
+    const partes = [crear('p', a.cruzado ? `Es cruzado: ${a.front} llama a ${a.api}` : 'Mismo origen: acá CORS no interviene.', 'veredicto')];
+    if (a.preflight) partes.push(crear('p', 'Antes manda un preflight (OPTIONS) porque:'), items(a.motivos));
+    else if (a.cruzado) partes.push(crear('p', 'No hay preflight: la petición llega a la API igual, y lo que CORS bloquea es la lectura de la respuesta.'));
+    $('analisis').replaceChildren(...partes);
+    const r = Cors.simular(a, { origenes: $('origenes').value, metodos: $('metodos').value, headers: $('sheaders').value, status: Number($('status').value), credenciales: $('scred').checked });
+    $('simulacion').replaceChildren(crear('p', r.pasa ? '✔ Pasa' : '✘ El navegador la bloquea', 'veredicto ' + (r.pasa ? 'ok' : 'mal')), r.problemas.length ? items(r.problemas) : crear('p', r.nota || ''));
+    $('cs').textContent = Cors.codigo(a, $('exponer').value) || '// No hace falta configurar CORS.';
+    $('js').textContent = Cors.fetchJs(a, $('api').value);
+  }
+  document.addEventListener('input', e => e.target.id === 'error' ? diag() : pintar());
+  $('copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('cs').textContent); $('copiar').textContent = 'Copiado'; }
+    catch { $('copiar').textContent = 'No se pudo: seleccionalo a mano'; }
+    setTimeout(() => $('copiar').textContent = 'Copiar C#', 2000);
+  });
+  pintar();
+</script>
+</body>
+</html>

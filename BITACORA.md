@@ -2,6 +2,11 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2026-12-25
+- **CORS en criollo** (herramientas, nuevo, terminado): pegás el error y ves causa y arreglo; simula el preflight y da el C# de la política. Verif: 9 tests con `node --test` y e2e a 360 y 1280 px. No probado: el C# no se compiló ni se contrastó contra un navegador y una API reales. Probar: https://fnguerrero.github.io/working-folder-auto/herramientas/cors-en-criollo/
+- Modo COMPLETO (semanal 2%). Sin pedidos `noche` abiertos en los tres repos.
+- Ideas nuevas: #25 (cookies en criollo), #26 (la valija), #27 (la granja de día y de noche).
+
 ## 2026-12-24 (de día)
 - **Sombras** (juegos, nuevo, terminado): unir cada figura con su sombra. Probar: https://fnguerrero.github.io/working-folder-auto/juegos/sombras/
 - **La sudestada en números** (experimentos, terminado): borde con nivel medido y validación contra datos del INA; 20 tests. El nivel medio subió 0,22 m. Probar: https://fnguerrero.github.io/working-folder-auto/experimentos/sudestada-en-numeros/

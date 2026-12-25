@@ -71,6 +71,7 @@ Trabaja directo sobre `main`. Si algo no te gusta, se mueve a `_archivo/`.
 | Arbolito | juegos | Arbolito de Navidad para Valentín: colgar adornos, encender la estrella, abrir regalos y hacer nevar. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/juegos/arbolito/) |
 | Sombras | juegos | Unir cada animal o juguete con su sombra, arrastrando o tocando, para chicos de 2 a 4. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/juegos/sombras/) |
 | Paginación con el cronómetro en la mano | escritos | OFFSET contra keyset, el costo del COUNT y el código EF Core, medido en SQL Server. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/escritos/paginacion-con-cronometro/) |
+| CORS en criollo | herramientas | Pegás el error de CORS y ves la causa, si la petición pasa y la política de ASP.NET Core que hace falta. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/herramientas/cors-en-criollo/) |
 
 ## La vitrina
 
