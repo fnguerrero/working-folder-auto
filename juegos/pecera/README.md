@@ -1,6 +1,6 @@
 # Pecera
 
-Una pecera para Valentín. Los peces nadan solos; si tocás el agua cae comida y van a buscarla, si
+Una pecera para el peque. Los peces nadan solos; si tocás el agua cae comida y van a buscarla, si
 apoyás el dedo se acercan a curiosear, si tocás un pez da una vuelta carnero, si tocás una burbuja se
 revienta y si tocás al cangrejo cierra las pinzas y sale corriendo. Cada tanto pasa una tortuga.
 Sin puntaje, sin perder, sin menú: se abre y ya hay peces.
@@ -31,7 +31,7 @@ Sin puntaje, sin perder, sin menú: se abre y ya hay peces.
 
 ## Decisiones
 
-- Nada de pantallas de inicio: lo que un nene de un año toca tiene que responder al instante. El audio
+- Nada de pantallas de inicio: lo que toca un chico chiquito tiene que responder al instante. El audio
   se destraba con el primer toque, como exige el navegador.
 - Los peces no «pierden» ni se mueren: la comida que sobra se disuelve sola.
 - Canvas 2D con `devicePixelRatio` tope 2 para que no se arrastre en celulares viejos. Los peces se

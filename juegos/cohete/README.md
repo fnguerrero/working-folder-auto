@@ -1,6 +1,6 @@
 # Cohete
 
-Un cielo de noche con un cohete en la plataforma, para Valentín. Tocás el cohete y despega: tiembla,
+Un cielo de noche con un cohete en la plataforma, para el peque. Tocás el cohete y despega: tiembla,
 larga humo y fuego, sube entre las estrellas y los planetas hasta la Luna, que se pone contenta y
 canta una melodía cortita, y después baja despacio con un paracaídas de colores hasta la plataforma,
 listo para otro viaje. Mientras tanto, cada estrella que tocás brilla y suena una nota, los planetas
@@ -41,7 +41,7 @@ saludan si los tocás. Sin puntaje, sin perder, sin menú: se abre y ya está el
 
 ## Decisiones
 
-- Nada de pantallas de inicio ni de cuentas regresivas largas: un nene de un año necesita que lo que
+- Nada de pantallas de inicio ni de cuentas regresivas largas: un chico chiquito necesita que lo que
   toca responda al instante. El audio se destraba con el primer toque, como exige el navegador.
 - El mundo se mide en «altura sobre la plataforma» y cada cosa tiene una profundidad; la cámara sigue
   al cohete y las capas lejanas se mueven más despacio. Así el mismo código dibuja el cielo quieto y el

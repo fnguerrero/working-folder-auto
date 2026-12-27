@@ -149,10 +149,10 @@
     if (!cuento) {
       venimosDePortada = false;
       $('lienzo').textContent = '';
-      document.title = 'Cuentos para Valentín';
+      document.title = 'Cuentos para el peque';
       return;
     }
-    document.title = `${cuento.titulo} · Cuentos para Valentín`;
+    document.title = `${cuento.titulo} · Cuentos para el peque`;
     $('titulo-cuento').textContent = cuento.titulo;
     $('libro').style.setProperty('--color', cuento.color);
     window.scrollTo(0, 0);
@@ -213,7 +213,7 @@
       const blanco = inicio.blanco;
       inicio = null;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) irA(num + (dx < 0 ? 1 : -1));
-      // los toques de un bebé arrastran un poco: cualquier gesto corto cuenta como toque
+      // los toques de un chico chiquito arrastran un poco: cualquier gesto corto cuenta como toque
       else if (Math.hypot(dx, dy) < 45) activar(blanco, e.clientX, e.clientY);
     });
     escena.addEventListener('pointercancel', () => { inicio = null; });

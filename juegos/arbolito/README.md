@@ -1,6 +1,6 @@
 # Arbolito
 
-Juego navideño para Valentín (alrededor de 1 año): un arbolito grande con luces que titilan.
+Juego navideño para el peque: un arbolito grande con luces que titilan.
 
 - Tocar el árbol cuelga un adorno donde se apoya el dedo, con una campanita.
 - Tocar la estrella hace parpadear todo y suena «Jingle Bells» (de 1857, dominio público).
@@ -26,4 +26,4 @@ adornos y todo dentro de la pantalla.
 
 ## Lo que no se pudo probar
 
-El sonido no se escuchó, y no se probó en un celular físico ni con Valentín. Los emojis cambian según el dispositivo.
+El sonido no se escuchó, y no se probó en un celular físico ni con el peque. Los emojis cambian según el dispositivo.

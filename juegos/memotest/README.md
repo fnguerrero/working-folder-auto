@@ -1,6 +1,6 @@
 # Memotest de animales
 
-Un memotest para Valentín. Las cartas están boca abajo; al tocar una se da vuelta y el animal hace su
+Un memotest para el peque. Las cartas están boca abajo; al tocar una se da vuelta y el animal hace su
 sonido. Si las dos que están abiertas son el mismo animal, festejan (saltan, tiran estrellitas y suena un
 arpegio) y se quedan abiertas con una estrella; si no, se cierran solas al segundo. Cuando aparecen
 todos los pares cae confeti, las cartas bailan y aparece un botón grande para jugar de nuevo.
@@ -62,5 +62,5 @@ pausa el confeti y dos dedos a la vez (con eventos táctiles de CDP) dan vuelta 
 un par. Sin errores de consola ni pedidos afuera.
 
 Lo que **no se pudo probar** en la nube: cómo suenan los animales (no hay salida de audio en headless;
-la prueba solo verifica que cada sonido se pide y se arma sin errores) y si a Valentín le resultan
+la prueba solo verifica que cada sonido se pide y se arma sin errores) y si al peque le resultan
 reconocibles. Si alguno no se parece, se ajusta su función en `SONIDOS`.

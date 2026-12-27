@@ -3,6 +3,8 @@
 Repo del **Programador nocturno**. Es PÚBLICO y se publica con GitHub Pages en
 https://fnguerrero.github.io/working-folder-auto/, así que nunca van datos personales, claves ni nada privado.
 
+**Regla:** el repo y sus issues son públicos: no escribir nombres ni datos personales de nadie (edad, cumpleaños, parentesco, familiares), tampoco en los commits. Al destinatario de los juegos se lo llama «el peque».
+
 ## Estructura
 
 | Carpeta | Qué va |
@@ -17,7 +19,7 @@ https://fnguerrero.github.io/working-folder-auto/, así que nunca van datos pers
 - Cada proyecto tiene su propio `README.md`: qué es, estado, cómo se prueba y, si aplica, qué no se pudo probar.
 - La spec, el checklist y la bitácora de un proyecto de varias noches van en `<proyecto>/.nonstop/`.
 - Al crear, terminar o archivar un proyecto se actualizan `proyectos.json` (lo lee la vitrina, `index.html`) y la tabla del `README.md` de la raíz.
-- Cada entrada de `proyectos.json` lleva, además de slug, nombre, categoría, descripción (una línea), estado, probar y desde: `icono` (un emoji), `para` (`1+` para Valentín, sin puntaje ni derrota; `3+` chicos que siguen una consigna; `todos` para cualquiera; `devs` para programadores .NET), `detalle` (dos o tres oraciones: qué es y para qué sirve, se ve al desplegar «Ver más») y `destacado` (true para que salga en «Lo más copado»; no más de diez). También `actualizado` (AAAA-MM-DD de la última vez que se tocó el proyecto; al crearlo es igual a `desde`).
+- Cada entrada de `proyectos.json` lleva, además de slug, nombre, categoría, descripción (una línea), estado, probar y desde: `icono` (un emoji), `para` (`1+` para los más chiquitos, sin puntaje ni derrota; `3+` chicos que siguen una consigna; `todos` para cualquiera; `devs` para programadores .NET), `detalle` (dos o tres oraciones: qué es y para qué sirve, se ve al desplegar «Ver más») y `destacado` (true para que salga en «Lo más copado»; no más de diez). También `actualizado` (AAAA-MM-DD de la última vez que se tocó el proyecto; al crearlo es igual a `desde`).
 - Volver sobre un proyecto terminado para mejorarlo es bienvenido (una idea nueva, una función que le falta, algo que se puede hacer mejor): se commitea y pushea antes lo que esté a medias, se hace la mejora, se actualiza `actualizado` y va en la bitácora como `mejora`.
 - Estados: `en curso`, `terminado`, `archivado`. Como máximo 3 `en curso` a la vez.
 
@@ -40,4 +42,4 @@ https://fnguerrero.github.io/working-folder-auto/, así que nunca van datos pers
 ## Juegos
 
 - Un `index.html` autocontenido: gráficos con canvas, SVG o CSS y sonido con WebAudio.
-- Los de Valentín (sobrino de Nico, de alrededor de 1 año) no llevan puntaje ni derrota.
+- Los juegos para el peque no llevan puntaje ni derrota.

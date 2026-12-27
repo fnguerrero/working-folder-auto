@@ -1,6 +1,6 @@
 # Pintar con el dedo
 
-Una pizarra para Valentín: se dibuja a pantalla completa con uno o varios dedos, hay ocho colores, tres
+Una pizarra para el peque: se dibuja a pantalla completa con uno o varios dedos, hay ocho colores, tres
 grosores y cinco sellos (sol, estrella, corazón, auto y flor) que suenan al estamparse. El dibujo se puede
 guardar como PNG para mandárselo a la familia. Sin puntaje, sin final, sin publicidad ni enlaces.
 
@@ -54,5 +54,5 @@ apertura como archivo local.
 
 **No se pudo probar:** cómo suena por parlantes (solo que cada sonido se dispare sin errores), un celular de
 verdad (Android o iPhone, incluida la descarga del PNG y la pantalla completa), Safari y Firefox, ni con un
-chico de un año. En iPhone no hay pantalla completa desde el navegador. En pantallas apaisadas de menos de
+chico chiquito. En iPhone no hay pantalla completa desde el navegador. En pantallas apaisadas de menos de
 640 px de ancho los sellos pueden quedar encima de la barra de colores.

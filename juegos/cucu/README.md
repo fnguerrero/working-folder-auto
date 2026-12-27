@@ -1,6 +1,6 @@
 # Cucú
 
-Juego para Valentín (alrededor de 1 año): cuatro «arbustos» grandes; al tocar uno aparece un animal que hace su ruido y
+Juego para el peque: cuatro «arbustos» grandes; al tocar uno aparece un animal que hace su ruido y
 dice «¡Cucú!» con su nombre. A los pocos segundos se vuelve a esconder y la próxima vez sale otro. Sin puntaje, sin
 derrota, sin menús ni botones que lo saquen del juego. Acepta varios dedos a la vez.
 
@@ -23,5 +23,5 @@ repetir, tocar de nuevo no cambia el animal y se vuelven a esconder. Con `CHROME
 
 ## Lo que no se pudo probar
 
-El sonido y la voz no se escucharon, y no se probó en un celular físico ni con Valentín. Los emojis y la voz cambian según
+El sonido y la voz no se escucharon, y no se probó en un celular físico ni con el peque. Los emojis y la voz cambian según
 el dispositivo.

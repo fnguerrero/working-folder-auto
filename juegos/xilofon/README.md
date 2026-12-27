@@ -1,6 +1,6 @@
 # Xilofón
 
-Un xilofón de ocho láminas de colores para Valentín. Se toca con los dedos (varios a la vez), deslizando
+Un xilofón de ocho láminas de colores para el peque. Se toca con los dedos (varios a la vez), deslizando
 de punta a punta hace glissando, y cada golpe hace saltar un bicho. Tres canciones conocidas se tocan
 solas iluminando las láminas, para mirar y copiar. Sin puntaje, sin perder, sin menú: se abre y suena.
 
@@ -24,7 +24,7 @@ solas iluminando las láminas, para mirar y copiar. Sin puntaje, sin perder, sin
 
 ## Decisiones
 
-- Nada de botones de "empezar" ni capas: un nene de un año no las entiende y todo lo que no suena es
+- Nada de botones de "empezar" ni capas: un chico chiquito no las entiende y todo lo que no suena es
   una frustración. Los botones de canción y timbre quedan arriba, chicos, y no rompen nada si los toca.
 - Las frecuencias son las de la escala temperada (La = 440 Hz). Los parciales de metal (×2.76 y ×5.4)
   son los de una barra libre uniforme; los de madera (×4 y ×9.2) imitan la afinación de marimba.

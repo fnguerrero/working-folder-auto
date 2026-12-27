@@ -1,6 +1,6 @@
 # Burbujas
 
-Un juego para Valentín: burbujas grandes y transparentes suben despacio; al tocarlas explotan en gotitas
+Un juego para el peque: burbujas grandes y transparentes suben despacio; al tocarlas explotan en gotitas
 de colores con un «plop» (más grave cuanto más grande la burbuja). Cada tanto sale una burbuja con un
 animal adentro (perro, gato, pato, chancho o pollito): al explotar se queda saludando un rato y hace su
 sonido. Tocar el vacío también hace una burbujita que explota. Sin puntaje, sin final, sin perder.
@@ -24,4 +24,4 @@ carga sin errores ni pedidos externos, sin scroll, explota y suena, el vacío su
 el silencio se recuerda al recargar. Captura revisada a 360 px.
 
 **No se pudo probar:** el sonido real por parlantes (solo se verifica que se dispare) ni en un celular de verdad;
-tampoco con un bebé de un año.
+tampoco con un chico chiquito.

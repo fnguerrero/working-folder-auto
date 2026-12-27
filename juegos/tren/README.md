@@ -1,6 +1,6 @@
 # El tren
 
-Para Valentín. Un tren de colores (locomotora roja y tres vagones con una oveja, un chancho y una gallina) que
+Para el peque. Un tren de colores (locomotora roja y tres vagones con una oveja, un chancho y una gallina) que
 anda por el campo, larga humo, pasa por un túnel y por una barrera que baja y hace ding-ding. Tocás el tren y
 silba (y el maquinista saluda); tocás el sol y se ríe y tira chispas; tocás una nube y llueve un rato con cara de
 nube; tocás una vaca y muge; tocás una flor y salta; tocás el cielo y pasa un pájaro cantando; tocás el pasto y

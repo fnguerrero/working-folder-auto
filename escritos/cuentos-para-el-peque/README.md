@@ -1,4 +1,4 @@
-# Cuentos para Valentín
+# Cuentos para el peque
 
 Cinco cuentos cortos para leer de a dos desde el celular: seis páginas cada uno, un dibujo grande en SVG y una o dos oraciones en letra grande. Sin puntaje, sin derrota y sin nada que apure.
 
@@ -23,7 +23,7 @@ Cinco cuentos cortos para leer de a dos desde el celular: seis páginas cada uno
 
 ## Cómo se prueba
 
-Publicado: https://fnguerrero.github.io/working-folder-auto/escritos/cuentos-para-valentin/
+Publicado: https://fnguerrero.github.io/working-folder-auto/escritos/cuentos-para-el-peque/
 
 En local alcanza con abrir `index.html`. Las pruebas, desde esta carpeta y sin que suene nada:
 
