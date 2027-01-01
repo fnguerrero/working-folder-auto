@@ -810,5 +810,6 @@
     "detalle": "Reconoce los mensajes de Chrome, Edge y Firefox, explica por qué hay preflight y simula si la configuración de la API deja pasar la petición. Genera el C# de la política y el fetch equivalente.",
     "destacado": false,
     "actualizado": "2026-12-25"
-  }
+  },
+  {"slug": "lecturas-del-medidor", "nombre": "Lecturas del medidor", "categoria": "apps", "descripcion": "Anotás la luz, el gas o el agua y ves cuánto vas a consumir y pagar antes de que llegue la factura.", "estado": "terminado", "probar": "apps/lecturas-del-medidor/", "desde": "2027-01-01", "icono": "🔌", "para": "todos", "detalle": "Con dos o más lecturas calcula el consumo por día, proyecta el período y estima el importe con el precio que cargues. Los datos quedan en el navegador y se pueden copiar como respaldo.", "destacado": false, "actualizado": "2027-01-01"}
 ]

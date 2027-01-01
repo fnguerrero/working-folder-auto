@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lecturas del medidor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%94%8C%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#f4f4f1; --card:#fff; --fg:#1e1f1c; --muted:#6a6c64; --line:#e1e2db; --accent:#1f6f8b; --mal:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131412; --card:#1c1e1a; --fg:#ebece6; --muted:#a0a398; --line:#30332c; --accent:#5cc4e4; --mal:#f0867a; } }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.45; }
+  header, main { max-width:760px; margin:0 auto; padding:0 16px; }
+  header { padding-top:18px; } h1 { margin:0; font-size:1.5rem; } h2 { margin:0 0 10px; font-size:1.05rem; } header p, .nota { margin:4px 0; color:var(--muted); font-size:.9rem; }
+  main { padding-bottom:32px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  .campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; align-items:end; }
+  label { font-weight:600; font-size:.85rem; display:grid; gap:4px; min-width:0; }
+  input, textarea { font:inherit; width:100%; min-width:0; min-height:44px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; min-height:44px; }
+  button[aria-pressed=true], button.principal { background:var(--accent); border-color:var(--accent); color:var(--card); font-weight:700; }
+  nav { display:flex; gap:8px; } nav button { flex:1; }
+  .grande { font-size:2rem; font-weight:800; margin:4px 0; }
+  .mal { color:var(--mal); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { text-align:right; padding:6px 4px; border-bottom:1px solid var(--line); } th:first-child, td:first-child { text-align:left; }
+  td button { min-height:32px; padding:2px 10px; }
+  svg { width:100%; height:120px; display:block; } svg rect { fill:var(--accent); }
+  p { margin:6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lecturas del medidor</h1>
+  <p>Anotá el número de la luz, el gas o el agua y mirá cuánto vas gastando antes de que llegue la factura. Todo queda en este navegador.</p>
+</header>
+<main>
+  <nav id="servicios" aria-label="Servicio"></nav>
+
+  <form class="panel" id="alta" novalidate>
+    <h2>Nueva lectura</h2>
+    <div class="campos">
+      <label>Fecha <input type="date" id="fecha"></label>
+      <label><span id="rotulo">Número</span> <input id="valor" inputmode="decimal" autocomplete="off"></label>
+      <button class="principal">Anotar</button>
+    </div>
+    <p class="mal" id="error" role="alert"></p>
+  </form>
+
+  <section class="panel">
+    <h2>Cómo viene el período</h2>
+    <div class="campos">
+      <label>Última lectura facturada (vacío: la primera) <input type="date" id="inicio"></label>
+      <label>Días que dura <input id="dias" inputmode="numeric"></label>
+      <label>Precio por unidad ($) <input id="precio" inputmode="decimal"></label>
+      <label>Cargo fijo ($) <input id="fijo" inputmode="decimal"></label>
+      <label>Impuestos (%) <input id="impuestos" inputmode="decimal"></label>
+    </div>
+    <div id="proyeccion" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="historial" hidden>
+    <h2>Consumo por día</h2>
+    <svg id="grafico" preserveAspectRatio="none" role="img" aria-label="Consumo por día de cada tramo"></svg>
+    <table>
+      <thead><tr><th>Fecha</th><th>Medidor</th><th>Por día</th><th></th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+    <p id="deshacer" hidden>Lectura borrada. <button type="button">Deshacer</button></p>
+  </section>
+
+  <section class="panel">
+    <h2>Copia de seguridad</h2>
+    <p class="nota">Si borrás los datos del navegador se pierden las lecturas. Copiá este texto a una nota, o pegá uno guardado y tocá Restaurar.</p>
+    <textarea id="copia" rows="3" aria-label="Copia de seguridad"></textarea>
+    <p><button type="button" id="generar">Generar copia</button> <button type="button" id="restaurar">Restaurar</button> <span id="aviso" role="status"></span></p>
+  </section>
+</main>
+<script src="logica.js"></script>
+<script>
+const M = window.Medidor;
+const CLAVE = 'lecturas-del-medidor';
+const SERVICIOS = { luz: { nombre: '💡 Luz', unidad: 'kWh' }, gas: { nombre: '🔥 Gas', unidad: 'm³' }, agua: { nombre: '🚰 Agua', unidad: 'm³' } };
+const AJUSTES = ['inicio', 'dias', 'precio', 'fijo', 'impuestos'];
+const $ = id => document.getElementById(id);
+const vacio = () => ({ lecturas: [], inicio: '', dias: '30', precio: '', fijo: '', impuestos: '' });
+const n = x => x.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const corta = f => f.split('-').reverse().join('/');
+
+// Solo entra lo que tiene la forma esperada, venga del navegador o de una copia pegada.
+function sanear(crudo) {
+  const salida = {};
+  for (const id in SERVICIOS) {
+    const s = vacio(), c = (crudo && crudo[id]) || {};
+    for (const a of AJUSTES) if (typeof c[a] === 'string') s[a] = c[a];
+    for (const x of Array.isArray(c.lecturas) ? c.lecturas : []) {
+      const nueva = { fecha: String(x.fecha), valor: Number(x.valor) };
+      if (!M.validar(s.lecturas, nueva)) s.lecturas = M.ordenar([...s.lecturas.filter(l => l.fecha !== nueva.fecha), nueva]);
+    }
+    salida[id] = s;
+  }
+  return salida;
+}
+
+let datos, actual = 'luz', borrada = null;
+try { datos = sanear(JSON.parse(localStorage.getItem(CLAVE))); } catch { datos = sanear(); }
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+  catch { $('error').textContent = 'No se pudo guardar en este navegador: hacé una copia de seguridad.'; }
+}
+
+function hoy() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function elegir(id) {
+  actual = id; borrada = null;
+  for (const a of AJUSTES) $(a).value = datos[id][a];
+  $('rotulo').textContent = `Número (${SERVICIOS[id].unidad})`;
+  $('valor').value = ''; $('error').textContent = '';
+  for (const b of $('servicios').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+  pintar();
+}
+
+function pintarProyeccion() {
+  const s = datos[actual], u = SERVICIOS[actual].unidad, caja = $('proyeccion');
+  const inicio = s.inicio || (s.lecturas[0] && s.lecturas[0].fecha);
+  const p = M.proyectar(s.lecturas, inicio, M.numero(s.dias));
+  if (!p) { caja.innerHTML = '<p class="nota">Hacen falta al menos dos lecturas en días distintos, y que la última sea posterior al inicio del período.</p>'; return; }
+  const precio = M.numero(s.precio) || 0, fijo = M.numero(s.fijo) || 0, imp = M.numero(s.impuestos) || 0;
+  const plata = precio || fijo ? `<p>Factura estimada: <strong>$ ${n(Math.round(M.costo(p.total, precio, fijo, imp)))}</strong></p>` : '<p class="nota">Cargá el precio por unidad de tu última factura para estimar el importe.</p>';
+  caja.innerHTML = `<p class="grande">${n(Math.round(p.total))} ${u}</p>
+    <p>${p.vencido ? 'Consumo desde el inicio (el período ya se pasó: cargá la fecha de la factura nueva).' : `Estimado al ${corta(p.cierre)}; faltan ${p.restan} días desde la última lectura.`}</p>
+    <p>Ritmo: <strong>${n(p.porDia)} ${u} por día</strong>, medido en ${p.dias} días.</p>${plata}
+    ${p.parcial ? '<p class="nota">No hay lectura del inicio del período: esos días se estiman con el mismo ritmo.</p>' : ''}`;
+}
+
+function pintar() {
+  const s = datos[actual], t = M.tramos(s.lecturas);
+  pintarProyeccion();
+  $('historial').hidden = !s.lecturas.length && !borrada;
+  $('deshacer').hidden = !borrada;
+  const max = Math.max(...t.map(x => x.porDia), 0) || 1, ancho = 100 / Math.max(t.length, 6);
+  $('grafico').setAttribute('viewBox', '0 0 100 100');
+  $('grafico').innerHTML = t.map((x, i) => {
+    const alto = x.porDia / max * 100;
+    return `<rect x="${i * ancho + ancho * .1}" y="${100 - alto}" width="${ancho * .8}" height="${alto}"><title>${corta(x.desde)} a ${corta(x.hasta)}: ${n(x.porDia)} por día</title></rect>`;
+  }).join('');
+  $('filas').innerHTML = [...s.lecturas].reverse().map(l => {
+    const tramo = t.find(x => x.hasta === l.fecha);
+    return `<tr><td>${corta(l.fecha)}</td><td>${n(l.valor)}</td><td>${tramo ? n(tramo.porDia) : '—'}</td><td><button type="button" data-f="${l.fecha}" aria-label="Borrar lectura del ${corta(l.fecha)}">✕</button></td></tr>`;
+  }).join('');
+}
+
+for (const id in SERVICIOS) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = id; b.textContent = SERVICIOS[id].nombre;
+  b.onclick = () => elegir(id);
+  $('servicios').append(b);
+}
+$('alta').onsubmit = e => {
+  e.preventDefault();
+  const s = datos[actual], nueva = { fecha: $('fecha').value, valor: M.numero($('valor').value) };
+  const error = M.validar(s.lecturas, nueva);
+  $('error').textContent = error || '';
+  if (error) return;
+  s.lecturas = M.ordenar([...s.lecturas.filter(l => l.fecha !== nueva.fecha), nueva]);
+  $('valor').value = ''; borrada = null;
+  guardar(); pintar();
+};
+for (const a of AJUSTES) $(a).oninput = () => { datos[actual][a] = $(a).value; guardar(); pintarProyeccion(); };
+$('filas').onclick = e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  borrada = datos[actual].lecturas.find(l => l.fecha === f);
+  datos[actual].lecturas = datos[actual].lecturas.filter(l => l !== borrada);
+  guardar(); pintar();
+};
+$('deshacer').querySelector('button').onclick = () => {
+  const s = datos[actual];
+  if (borrada && !M.validar(s.lecturas, borrada)) s.lecturas = M.ordenar([...s.lecturas.filter(l => l.fecha !== borrada.fecha), borrada]);
+  borrada = null; guardar(); pintar();
+};
+$('generar').onclick = () => { $('copia').value = JSON.stringify(datos); $('copia').select(); $('aviso').textContent = 'Copialo y guardalo.'; };
+$('restaurar').onclick = () => {
+  let crudo;
+  try { crudo = JSON.parse($('copia').value); } catch {}
+  if (!crudo || !Object.keys(SERVICIOS).some(id => crudo[id])) { $('aviso').textContent = 'Ese texto no es una copia válida.'; return; }
+  datos = sanear(crudo); guardar(); elegir(actual); $('aviso').textContent = 'Restaurado.';
+};
+$('fecha').value = hoy();
+elegir(actual);
+</script>
+</body>
+</html>
