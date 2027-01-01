@@ -2,6 +2,12 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2027-01-01
+- **Lecturas del medidor** (apps, nuevo, terminado): anotás luz, gas o agua y ves consumo por día, proyección del período y factura estimada. Verif: 9 tests con `node --test` y e2e a 360 y 1280 px. No probado: celular físico ni importe contra una factura real. Probar: https://fnguerrero.github.io/working-folder-auto/apps/lecturas-del-medidor/
+- Modo COMPLETO (semanal 2%). Sin pedidos `noche` abiertos en los tres repos.
+- Ideas nuevas: #28 (garantías a mano), #29 (idempotencia).
+- Para revisar: la credencial del conector `github-personal` está rechazada (se usó `gh`).
+
 ## 2026-12-25
 - **CORS en criollo** (herramientas, nuevo, terminado): pegás el error y ves causa y arreglo; simula el preflight y da el C# de la política. Verif: 9 tests con `node --test` y e2e a 360 y 1280 px. No probado: el C# no se compiló ni se contrastó contra un navegador y una API reales. Probar: https://fnguerrero.github.io/working-folder-auto/herramientas/cors-en-criollo/
 - Modo COMPLETO (semanal 2%). Sin pedidos `noche` abiertos en los tres repos.
