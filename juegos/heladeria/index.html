@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Heladería</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2712.5%27 font-size=%2713%27%3E%F0%9F%8D%A6%3C/text%3E%3C/svg%3E">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: linear-gradient(#aee3ff, #fff3d6); touch-action: none;
+         user-select: none; -webkit-user-select: none; font-family: system-ui, sans-serif; }
+  canvas { flex: 1; min-height: 0; width: 100%; display: block; }
+  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        background: #c9825b; }
+  button { height: clamp(64px, 13vh, 112px); border: 4px solid #fff; border-radius: 20px; cursor: pointer; background: #fff7ea;
+           display: flex; align-items: center; justify-content: center; }
+  button:active { transform: scale(.92); }
+  button:focus-visible { outline: 5px solid #2b4c9b; }
+  button svg { width: 80%; height: 86%; }
+  @media (min-width: 760px) { nav { grid-template-columns: repeat(8, 1fr); } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Cucurucho de helado y un osito. Tocá al osito para que pruebe." role="img"></canvas>
+<nav id="barra"></nav>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var mudo = q.has('mudo');
+  var espera = Number(q.get('espera')) || 900;
+  var MAXIMO = 6;
+  var GUSTOS = [
+    { n: 'frutilla', c: '#ff7d9c', m: '#d94a6e' },
+    { n: 'chocolate', c: '#8a5236', m: '#5e3320' },
+    { n: 'limón', c: '#ffe65c', m: '#e0bb18' },
+    { n: 'menta', c: '#8fe3b9', m: '#47b988' },
+    { n: 'arándanos', c: '#a58be8', m: '#7457c4' },
+    { n: 'crema', c: '#fff2cf', m: '#e3c98c' }
+  ];
+  var COLORES = ['#ff3b6b', '#2f8cff', '#ffc400', '#2fbf5f', '#9b4dff', '#ff7a1a'];
+
+  var lienzo = document.getElementById('c'), g = lienzo.getContext('2d'), barra = document.getElementById('barra');
+  var W = 0, H = 0, r = 40, cx = 0, base = 0, osoX = 0, osoY = 0;
+  var bochas = [], papelitos = [], ocupado = false, boca = 0, salto = 0, sacudon = 0;
+
+  /* ---------- sonido ---------- */
+  var ac = null;
+  function tono(f1, f2, dur, tipo, cuando) {
+    if (mudo) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime + (cuando || 0), o = ac.createOscillator(), v = ac.createGain();
+      o.type = tipo || 'sine';
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      v.gain.setValueAtTime(0.18, t);
+      v.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(v); v.connect(ac.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) { /* sin audio el juego sigue igual */ }
+  }
+  function decir(texto) {
+    if (mudo || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-AR'; u.rate = 0.9; u.pitch = 1.2;
+      speechSynthesis.speak(u);
+    } catch (e) { /* idem */ }
+  }
+
+  /* ---------- acciones ---------- */
+  function poner(i) {
+    if (ocupado || bochas.length >= MAXIMO) return;
+    var granas = [];
+    bochas.push({ gusto: i, granas: granas, cereza: false, t: 0 });
+    tono(260, 620, 0.18);
+    decir(GUSTOS[i].n);
+    if (bochas.length === MAXIMO) festejar();
+  }
+  function ponerGranas() {
+    var b = bochas[bochas.length - 1];
+    if (ocupado || !b) { sacudon = 1; tono(200, 150, 0.15, 'triangle'); return; }
+    for (var i = 0; i < 14 && b.granas.length < 42; i++) {
+      var a = -Math.PI * (0.08 + 0.84 * Math.random()), d = 0.2 + 0.68 * Math.random();
+      b.granas.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, g: Math.random() * Math.PI, c: COLORES[i % COLORES.length] });
+    }
+    for (var k = 0; k < 6; k++) tono(1200 + k * 160, 900, 0.06, 'triangle', k * 0.04);
+    decir('granas');
+  }
+  function ponerCereza() {
+    var b = bochas[bochas.length - 1];
+    if (ocupado || !b) { sacudon = 1; tono(200, 150, 0.15, 'triangle'); return; }
+    b.cereza = true;
+    tono(700, 1400, 0.16);
+    decir('cereza');
+  }
+  function comer() {
+    if (!bochas.length) { salto = 1; tono(420, 520, 0.2, 'triangle'); decir('¡más helado!'); return false; }
+    bochas.pop();
+    boca = 1;
+    tono(330, 140, 0.16, 'square'); tono(300, 120, 0.16, 'square', 0.18);
+    return true;
+  }
+  function probar() {
+    if (ocupado) return;
+    if (comer()) decir('¡ñam!');
+  }
+  function festejar() {
+    ocupado = true;
+    setTimeout(function () {
+      decir('¡qué helado grande!');
+      [523, 659, 784, 1047].forEach(function (f, i) { tono(f, f, 0.25, 'triangle', i * 0.13); });
+      for (var i = 0; i < 70; i++) {
+        papelitos.push({ x: Math.random() * W, y: -Math.random() * H * 0.5, v: 90 + Math.random() * 160,
+                         c: COLORES[i % COLORES.length], g: Math.random() * 6 });
+      }
+      setTimeout(function () {
+        var reloj = setInterval(function () {
+          comer();
+          if (!bochas.length) { clearInterval(reloj); ocupado = false; salto = 1; }
+        }, espera / 2.5);
+      }, espera);
+    }, espera / 2);
+  }
+
+  /* ---------- botones ---------- */
+  function boton(nombre, dibujo, accion) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', nombre);
+    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + dibujo + '</svg>';
+    /* pointerdown para que respondan varios dedos; el click queda para el teclado */
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); accion(); });
+    b.addEventListener('click', function (e) { if (e.detail === 0) accion(); });
+    barra.appendChild(b);
+  }
+  GUSTOS.forEach(function (s, i) {
+    boton(s.n, '<circle cx="50" cy="42" r="32" fill="' + s.c + '" stroke="' + s.m + '" stroke-width="4"/>' +
+      '<circle cx="39" cy="31" r="7" fill="#fff" opacity=".6"/>' +
+      '<path d="M10 58h80l-9 34H19z" fill="#6fc3df" stroke="#fff" stroke-width="3"/>', function () { poner(i); });
+  });
+  var palitos = '';
+  [[28, 30, 20], [56, 20, -40], [74, 42, 60], [40, 52, -10], [62, 62, 35], [24, 68, -55], [48, 82, 15], [78, 76, -25]]
+    .forEach(function (p, i) {
+      palitos += '<rect x="' + (p[0] - 11) + '" y="' + (p[1] - 4) + '" width="22" height="9" rx="4" fill="' +
+        COLORES[i % COLORES.length] + '" transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"/>';
+    });
+  boton('granas', palitos, ponerGranas);
+  boton('cereza', '<path d="M50 52C52 30 62 18 78 12" fill="none" stroke="#3f8f3a" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="46" cy="66" r="26" fill="#d81f3c"/><circle cx="37" cy="57" r="7" fill="#fff" opacity=".7"/>', ponerCereza);
+
+  /* ---------- dibujo ---------- */
+  function medir() {
+    var d = window.devicePixelRatio || 1;
+    W = lienzo.clientWidth; H = lienzo.clientHeight;
+    lienzo.width = W * d; lienzo.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    /* entran seis bochas con cereza sin salirse */
+    r = Math.max(14, Math.min((H - 16) / 10.4, W * 0.16, 90));
+    cx = W * 0.4; base = H - 8;
+    osoX = Math.min(W - 1.25 * r, cx + 3.2 * r); osoY = base - 1.5 * r;
+  }
+  function alturaBocha(i) { return base - 2.4 * r - 0.45 * r - i * 1.15 * r; }
+  function circulo(x, y, rad, color) { g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fillStyle = color; g.fill(); }
+
+  function cucurucho(x) {
+    var arriba = base - 2.4 * r;
+    g.beginPath(); g.moveTo(x - r, arriba); g.lineTo(x + r, arriba); g.lineTo(x, base); g.closePath();
+    g.fillStyle = '#e9a752'; g.fill();
+    g.save(); g.clip();
+    g.strokeStyle = '#b8762c'; g.lineWidth = Math.max(2, r * 0.07);
+    for (var k = -6; k <= 6; k++) {
+      g.beginPath(); g.moveTo(x + k * r * 0.4 - 1.5 * r, arriba); g.lineTo(x + k * r * 0.4 + 1.5 * r, base); g.stroke();
+      g.beginPath(); g.moveTo(x + k * r * 0.4 + 1.5 * r, arriba); g.lineTo(x + k * r * 0.4 - 1.5 * r, base); g.stroke();
+    }
+    g.restore();
+  }
+  function bocha(b, x, y, esPunta) {
+    var s = GUSTOS[b.gusto];
+    /* primero el borde (más grande y oscuro) y encima el relleno, así se distinguen dos bochas del mismo gusto */
+    [[s.m, Math.max(2, r * 0.06)], [s.c, 0]].forEach(function (capa) {
+      circulo(x, y, r + capa[1], capa[0]);
+      for (var k = -2; k <= 2; k++) {
+        circulo(x + k * r * 0.4, y + r * 0.72 - Math.abs(k) * r * 0.08, r * 0.24 + capa[1], capa[0]);
+      }
+    });
+    circulo(x - r * 0.38, y - r * 0.4, r * 0.18, 'rgba(255,255,255,.55)');
+    g.lineCap = 'round'; g.lineWidth = Math.max(2, r * 0.09);
+    b.granas.forEach(function (p) {
+      var px = x + p.x * r, py = y + p.y * r, dx = Math.cos(p.g) * r * 0.09, dy = Math.sin(p.g) * r * 0.09;
+      g.strokeStyle = p.c; g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke();
+    });
+    if (b.cereza && esPunta) {
+      g.strokeStyle = '#3f8f3a'; g.beginPath(); g.moveTo(x, y - r * 1.1);
+      g.quadraticCurveTo(x + r * 0.05, y - r * 1.5, x + r * 0.35, y - r * 1.55); g.stroke();
+      circulo(x, y - r * 1.05, r * 0.3, '#d81f3c');
+      circulo(x - r * 0.1, y - r * 1.15, r * 0.08, 'rgba(255,255,255,.8)');
+    }
+  }
+  function oso(x, y) {
+    var R = r * 1.15, blanco = '#fff', linea = '#9cc4da';
+    g.lineWidth = 3; g.strokeStyle = linea;
+    [[-0.68, -0.72], [0.68, -0.72]].forEach(function (o) {
+      circulo(x + o[0] * R, y + o[1] * R, R * 0.32, blanco); g.stroke();
+      circulo(x + o[0] * R, y + o[1] * R, R * 0.15, '#ffc2d1');
+    });
+    circulo(x, y, R, blanco); g.stroke();
+    var mirada = bochas.length ? -R * 0.04 : 0;
+    circulo(x - R * 0.34 + mirada, y - R * 0.2 + mirada, R * 0.1, '#24303a');
+    circulo(x + R * 0.34 + mirada, y - R * 0.2 + mirada, R * 0.1, '#24303a');
+    circulo(x - R * 0.62, y + R * 0.12, R * 0.13, '#ffc2d1');
+    circulo(x + R * 0.62, y + R * 0.12, R * 0.13, '#ffc2d1');
+    circulo(x, y + R * 0.08, R * 0.14, '#24303a');
+    g.strokeStyle = '#24303a';
+    if (boca > 0) {
+      circulo(x, y + R * 0.48, R * (0.1 + 0.18 * boca), '#7a2338');
+    } else {
+      g.beginPath(); g.arc(x, y + R * 0.3, R * 0.28, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    }
+  }
+
+  var antes = 0;
+  function cuadro(ahora) {
+    var dt = Math.min(0.05, (ahora - antes) / 1000 || 0.016); antes = ahora;
+    g.clearRect(0, 0, W, H);
+    circulo(W * 0.9, H * 0.1, Math.min(W, H) * 0.07, '#ffd84a');
+
+    boca = Math.max(0, boca - dt * 2.5); salto = Math.max(0, salto - dt * 2); sacudon = Math.max(0, sacudon - dt * 3);
+    var x = cx + Math.sin(sacudon * 25) * sacudon * r * 0.2;
+    cucurucho(x);
+    for (var i = 0; i < bochas.length; i++) {
+      var b = bochas[i];
+      b.t = Math.min(1, b.t + dt * 2.6);
+      var destino = alturaBocha(i), y = destino, bx = x + Math.sin(ahora / 600 + i * 0.5) * i * r * 0.025;
+      if (b.t < 1) { y = -r + (destino + r) * b.t * b.t; }
+      bocha(b, bx, y, i === bochas.length - 1);
+    }
+    oso(osoX, osoY - Math.abs(Math.sin(salto * Math.PI * 2)) * salto * r * 0.8);
+
+    for (var k = papelitos.length - 1; k >= 0; k--) {
+      var p = papelitos[k];
+      p.y += p.v * dt; p.g += dt * 5;
+      if (p.y > H) { papelitos.splice(k, 1); continue; }
+      g.fillStyle = p.c; g.fillRect(p.x + Math.sin(p.g) * 8, p.y, 9, 6 + Math.abs(Math.cos(p.g)) * 6);
+    }
+    requestAnimationFrame(cuadro);
+  }
+
+  /* tocar el osito o el helado: prueba un poco */
+  lienzo.addEventListener('pointerdown', function (e) {
+    var c = lienzo.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top;
+    var enOso = Math.hypot(x - osoX, y - osoY) < r * 1.6;
+    var enHelado = Math.abs(x - cx) < r * 1.2 && y > alturaBocha(Math.max(0, bochas.length - 1)) - r * 1.4;
+    if (enOso || enHelado) probar();
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    var n = Number(e.key);
+    if (n >= 1 && n <= GUSTOS.length) poner(n - 1);
+    else if (n === 7) ponerGranas();
+    else if (n === 8) ponerCereza();
+    else if (e.key === 'ArrowDown') probar();
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('resize', medir);
+
+  window.heladeria = {
+    estado: function () {
+      return { bochas: bochas.map(function (b) { return { gusto: b.gusto, granas: b.granas.length, cereza: b.cereza }; }),
+               ocupado: ocupado, audio: ac !== null, r: r, cx: cx, osoX: osoX, osoY: osoY, W: W, H: H,
+               tope: alturaBocha(MAXIMO - 1) - r * 1.6 };
+    }
+  };
+
+  medir();
+  requestAnimationFrame(cuadro);
+})();
+</script>
+</body>
+</html>

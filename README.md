@@ -73,6 +73,7 @@ Trabaja directo sobre `main`. Si algo no te gusta, se mueve a `_archivo/`.
 | Paginación con el cronómetro en la mano | escritos | OFFSET contra keyset, el costo del COUNT y el código EF Core, medido en SQL Server. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/escritos/paginacion-con-cronometro/) |
 | CORS en criollo | herramientas | Pegás el error de CORS y ves la causa, si la petición pasa y la política de ASP.NET Core que hace falta. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/herramientas/cors-en-criollo/) |
 | Lecturas del medidor | apps | Anotás la luz, el gas o el agua y ves cuánto vas a consumir y pagar antes de que llegue la factura. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/apps/lecturas-del-medidor/) |
+| Heladería | juegos | Armar un helado tocando los gustos y que el osito lo pruebe, para los más chicos. | terminado | [abrir](https://fnguerrero.github.io/working-folder-auto/juegos/heladeria/) |
 
 ## La vitrina
 

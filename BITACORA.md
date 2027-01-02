@@ -3,6 +3,8 @@
 Una entrada por noche, la más nueva arriba.
 
 ## 2027-01-02
+- **Heladería** (juegos, nuevo, terminado), corrida extra: armar un helado tocando gustos, con un osito que lo prueba. Verif: e2e a 360 y 1280 px en silencio; después se sumó el borde de las bochas, mirado en captura. No probado: sonido, voz ni celular físico. Probar: https://fnguerrero.github.io/working-folder-auto/juegos/heladeria/
+- Compuerta LIVIANO (semanal 23%), trabajado como COMPLETO por el refuerzo. Sin pedidos `noche` abiertos. Sin ideas nuevas (hay 10 abiertas).
 - Noche salteada por consumo: límite de 5 h al 61% (corrida extra; semanal 20%).
 
 ## 2027-01-01
