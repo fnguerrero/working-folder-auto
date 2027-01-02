@@ -8,21 +8,22 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow: hidden; }
-  body { display: flex; flex-direction: column; background: linear-gradient(#aee3ff, #fff3d6); touch-action: none;
-         user-select: none; -webkit-user-select: none; font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; background: #ffe9c9; touch-action: none; user-select: none; -webkit-user-select: none; }
   canvas { flex: 1; min-height: 0; width: 100%; display: block; }
-  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-        background: #c9825b; }
-  button { height: clamp(64px, 13vh, 112px); border: 4px solid #fff; border-radius: 20px; cursor: pointer; background: #fff7ea;
-           display: flex; align-items: center; justify-content: center; }
-  button:active { transform: scale(.92); }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+        background: linear-gradient(#8a4f33, #6d3b25); box-shadow: inset 0 5px 0 #a8694a; }
+  button { height: clamp(68px, 12vh, 108px); border: 0; border-radius: 22px; cursor: pointer; background: linear-gradient(#fffdf8, #ffe8cc);
+           box-shadow: 0 5px 0 #3f2013; display: flex; align-items: center; justify-content: center; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #3f2013; }
   button:focus-visible { outline: 5px solid #2b4c9b; }
-  button svg { width: 80%; height: 86%; }
-  @media (min-width: 760px) { nav { grid-template-columns: repeat(8, 1fr); } }
+  button.sigue { animation: latir .9s ease-in-out infinite; box-shadow: 0 0 0 5px #ffd23f, 0 5px 0 5px #3f2013; }
+  button svg { width: 78%; height: 88%; }
+  @keyframes latir { 50% { transform: scale(1.07); } }
+  @media (min-width: 760px) { nav { grid-template-columns: repeat(6, 1fr); } }
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Cucurucho de helado y un osito. Tocá al osito para que pruebe." role="img"></canvas>
+<canvas id="c" role="img" aria-label="Un osito pide un helado de tres bochas. Tocá los gustos en orden para armarlo."></canvas>
 <nav id="barra"></nav>
 <script>
 (function () {
@@ -30,20 +31,21 @@
   var q = new URLSearchParams(location.search);
   var mudo = q.has('mudo');
   var espera = Number(q.get('espera')) || 900;
-  var MAXIMO = 6;
+  var BOCHAS = 3, META = 3;
   var GUSTOS = [
-    { n: 'frutilla', c: '#ff7d9c', m: '#d94a6e' },
-    { n: 'chocolate', c: '#8a5236', m: '#5e3320' },
-    { n: 'limón', c: '#ffe65c', m: '#e0bb18' },
-    { n: 'menta', c: '#8fe3b9', m: '#47b988' },
-    { n: 'arándanos', c: '#a58be8', m: '#7457c4' },
-    { n: 'crema', c: '#fff2cf', m: '#e3c98c' }
+    { n: 'frutilla', l: '#ffc0cf', c: '#ff6f91', o: '#c93d66' },
+    { n: 'chocolate', l: '#b9815f', c: '#7c4527', o: '#4d2512' },
+    { n: 'limón', l: '#fff9bd', c: '#ffe14a', o: '#d9a90c' },
+    { n: 'menta', l: '#d3fbe8', c: '#70dcae', o: '#2f9d73' },
+    { n: 'arándanos', l: '#d2c2fb', c: '#9674e0', o: '#5f3fae' },
+    { n: 'crema', l: '#fffdf4', c: '#ffeabb', o: '#d8ad62' }
   ];
   var COLORES = ['#ff3b6b', '#2f8cff', '#ffc400', '#2fbf5f', '#9b4dff', '#ff7a1a'];
 
   var lienzo = document.getElementById('c'), g = lienzo.getContext('2d'), barra = document.getElementById('barra');
-  var W = 0, H = 0, r = 40, cx = 0, base = 0, osoX = 0, osoY = 0;
-  var bochas = [], papelitos = [], ocupado = false, boca = 0, salto = 0, sacudon = 0;
+  var W = 0, H = 0, r = 40, cx = 0, piso = 0, osoX = 0, cabezaY = 0;
+  var receta = [], puestas = [], estrellas = 0, ganados = 0, ocupado = false, cartel = '';
+  var boca = 0, salto = 0, sacudon = 0, papelitos = [], botones = [];
 
   /* ---------- sonido ---------- */
   var ac = null;
@@ -72,86 +74,64 @@
     } catch (e) { /* idem */ }
   }
 
-  /* ---------- acciones ---------- */
-  function poner(i) {
-    if (ocupado || bochas.length >= MAXIMO) return;
-    var granas = [];
-    bochas.push({ gusto: i, granas: granas, cereza: false, t: 0 });
-    tono(260, 620, 0.18);
-    decir(GUSTOS[i].n);
-    if (bochas.length === MAXIMO) festejar();
+  /* ---------- juego ---------- */
+  function siguiente() { return receta[puestas.length]; }
+  function marcar() {
+    botones.forEach(function (b, i) { b.classList.toggle('sigue', !ocupado && i === siguiente()); });
   }
-  function ponerGranas() {
-    var b = bochas[bochas.length - 1];
-    if (ocupado || !b) { sacudon = 1; tono(200, 150, 0.15, 'triangle'); return; }
-    for (var i = 0; i < 14 && b.granas.length < 42; i++) {
-      var a = -Math.PI * (0.08 + 0.84 * Math.random()), d = 0.2 + 0.68 * Math.random();
-      b.granas.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, g: Math.random() * Math.PI, c: COLORES[i % COLORES.length] });
+  function pedir() { decir(GUSTOS[siguiente()].n); }
+  function nuevoPedido() {
+    receta = []; puestas = [];
+    while (receta.length < BOCHAS) {
+      var i = Math.floor(Math.random() * GUSTOS.length);
+      if (receta.indexOf(i) < 0) receta.push(i);
     }
-    for (var k = 0; k < 6; k++) tono(1200 + k * 160, 900, 0.06, 'triangle', k * 0.04);
-    decir('granas');
+    ocupado = false; cartel = '';
+    marcar();
   }
-  function ponerCereza() {
-    var b = bochas[bochas.length - 1];
-    if (ocupado || !b) { sacudon = 1; tono(200, 150, 0.15, 'triangle'); return; }
-    b.cereza = true;
-    tono(700, 1400, 0.16);
-    decir('cereza');
+  function dar(i) {
+    if (ocupado) return;
+    if (i !== siguiente()) { sacudon = 1; tono(260, 220, 0.15, 'triangle'); pedir(); return; }
+    puestas.push({ gusto: i, t: 0 });
+    tono(260 + puestas.length * 90, 620 + puestas.length * 130, 0.18);
+    if (puestas.length < BOCHAS) { marcar(); pedir(); return; }
+    ocupado = true; marcar(); cartel = '¡Listo!'; decir('¡listo!');
+    setTimeout(comer, espera);
   }
   function comer() {
-    if (!bochas.length) { salto = 1; tono(420, 520, 0.2, 'triangle'); decir('¡más helado!'); return false; }
-    bochas.pop();
-    boca = 1;
-    tono(330, 140, 0.16, 'square'); tono(300, 120, 0.16, 'square', 0.18);
-    return true;
-  }
-  function probar() {
-    if (ocupado) return;
-    if (comer()) decir('¡ñam!');
-  }
-  function festejar() {
-    ocupado = true;
-    setTimeout(function () {
-      decir('¡qué helado grande!');
-      [523, 659, 784, 1047].forEach(function (f, i) { tono(f, f, 0.25, 'triangle', i * 0.13); });
-      for (var i = 0; i < 70; i++) {
-        papelitos.push({ x: Math.random() * W, y: -Math.random() * H * 0.5, v: 90 + Math.random() * 160,
-                         c: COLORES[i % COLORES.length], g: Math.random() * 6 });
-      }
-      setTimeout(function () {
-        var reloj = setInterval(function () {
-          comer();
-          if (!bochas.length) { clearInterval(reloj); ocupado = false; salto = 1; }
-        }, espera / 2.5);
-      }, espera);
-    }, espera / 2);
+    boca = 1; salto = 1;
+    if (puestas.length) {
+      puestas.pop(); cartel = '¡Ñam!';
+      tono(330, 140, 0.16, 'square'); tono(300, 120, 0.16, 'square', 0.18);
+      setTimeout(comer, espera / 2);
+      return;
+    }
+    estrellas++;
+    tono(880, 1320, 0.3, 'triangle');
+    if (estrellas < META) { cartel = '¡Una estrella!'; decir('¡una estrella!'); setTimeout(nuevoPedido, espera); return; }
+    ganados++; cartel = '¡Ganaste!'; decir('¡ganaste! ¡qué rico!');
+    [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tono(f, f, 0.22, 'triangle', i * 0.13); });
+    for (var i = 0; i < 130; i++) {
+      papelitos.push({ x: Math.random() * W, y: -Math.random() * H, v: 110 + Math.random() * 180,
+                       c: COLORES[i % COLORES.length], g: Math.random() * 6 });
+    }
+    setTimeout(function () { estrellas = 0; nuevoPedido(); }, espera * 3);
   }
 
   /* ---------- botones ---------- */
-  function boton(nombre, dibujo, accion) {
+  GUSTOS.forEach(function (s, i) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('aria-label', nombre);
-    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + dibujo + '</svg>';
+    b.setAttribute('aria-label', s.n);
+    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g' + i + '" cx="35%" cy="30%" r="75%">' +
+      '<stop offset="0" stop-color="' + s.l + '"/><stop offset=".55" stop-color="' + s.c + '"/><stop offset="1" stop-color="' + s.o + '"/></radialGradient></defs>' +
+      '<path d="M50 8c23 0 40 17 40 39 0 9-3 14-9 14-4 0-5 8-11 8s-6-6-11-6-5 12-11 12-6-9-11-9-6 7-11 7-6-12-12-14c-9-2-14-5-14-14C10 25 27 8 50 8z" fill="url(#g' + i + ')"/>' +
+      '<ellipse cx="35" cy="28" rx="11" ry="7" fill="#fff" opacity=".65" transform="rotate(-30 35 28)"/></svg>';
     /* pointerdown para que respondan varios dedos; el click queda para el teclado */
-    b.addEventListener('pointerdown', function (e) { e.preventDefault(); accion(); });
-    b.addEventListener('click', function (e) { if (e.detail === 0) accion(); });
-    barra.appendChild(b);
-  }
-  GUSTOS.forEach(function (s, i) {
-    boton(s.n, '<circle cx="50" cy="42" r="32" fill="' + s.c + '" stroke="' + s.m + '" stroke-width="4"/>' +
-      '<circle cx="39" cy="31" r="7" fill="#fff" opacity=".6"/>' +
-      '<path d="M10 58h80l-9 34H19z" fill="#6fc3df" stroke="#fff" stroke-width="3"/>', function () { poner(i); });
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); dar(i); });
+    b.addEventListener('click', function (e) { if (e.detail === 0) dar(i); });
+    barra.appendChild(b); botones.push(b);
   });
-  var palitos = '';
-  [[28, 30, 20], [56, 20, -40], [74, 42, 60], [40, 52, -10], [62, 62, 35], [24, 68, -55], [48, 82, 15], [78, 76, -25]]
-    .forEach(function (p, i) {
-      palitos += '<rect x="' + (p[0] - 11) + '" y="' + (p[1] - 4) + '" width="22" height="9" rx="4" fill="' +
-        COLORES[i % COLORES.length] + '" transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"/>';
-    });
-  boton('granas', palitos, ponerGranas);
-  boton('cereza', '<path d="M50 52C52 30 62 18 78 12" fill="none" stroke="#3f8f3a" stroke-width="6" stroke-linecap="round"/>' +
-    '<circle cx="46" cy="66" r="26" fill="#d81f3c"/><circle cx="37" cy="57" r="7" fill="#fff" opacity=".7"/>', ponerCereza);
 
   /* ---------- dibujo ---------- */
   function medir() {
@@ -159,87 +139,153 @@
     W = lienzo.clientWidth; H = lienzo.clientHeight;
     lienzo.width = W * d; lienzo.height = H * d;
     g.setTransform(d, 0, 0, d, 0, 0);
-    /* entran seis bochas con cereza sin salirse */
-    r = Math.max(14, Math.min((H - 16) / 10.4, W * 0.16, 90));
-    cx = W * 0.4; base = H - 8;
-    osoX = Math.min(W - 1.25 * r, cx + 3.2 * r); osoY = base - 1.5 * r;
+    /* arriba van toldo, estrellas y cartel (116 px); abajo el globo sobre el osito */
+    r = Math.max(14, Math.min((H - 120) / 7.4, W * 0.13, 88));
+    piso = H - 0.4 * r;
+    cx = W / 2 - Math.min(W * 0.23, 2.2 * r);
+    osoX = W / 2 + Math.min(W * 0.2, 2.2 * r);
+    cabezaY = piso - 2.1 * r;
   }
-  function alturaBocha(i) { return base - 2.4 * r - 0.45 * r - i * 1.15 * r; }
-  function circulo(x, y, rad, color) { g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fillStyle = color; g.fill(); }
-
-  function cucurucho(x) {
-    var arriba = base - 2.4 * r;
-    g.beginPath(); g.moveTo(x - r, arriba); g.lineTo(x + r, arriba); g.lineTo(x, base); g.closePath();
-    g.fillStyle = '#e9a752'; g.fill();
+  function ovalo(x, y, rx, ry, relleno) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = relleno; g.fill(); }
+  function volumen(x, y, rad, claro, medio, oscuro) {
+    var d = g.createRadialGradient(x - rad * 0.4, y - rad * 0.45, rad * 0.1, x, y, rad * 1.2);
+    d.addColorStop(0, claro); d.addColorStop(0.5, medio); d.addColorStop(1, oscuro);
+    return d;
+  }
+  function bocha(gusto, x, y, rad) {
+    var s = GUSTOS[gusto];
+    g.beginPath();
+    g.arc(x, y, rad, Math.PI * 0.85, Math.PI * 0.15);
+    /* borde de abajo chorreado */
+    for (var k = 0; k < 4; k++) {
+      var x0 = x + rad * (0.89 - k * 0.445), x1 = x0 - rad * 0.445;
+      g.quadraticCurveTo((x0 + x1) / 2, y + rad * (k % 2 ? 1.25 : 0.95), x1, y + rad * 0.5);
+    }
+    g.closePath();
+    g.fillStyle = volumen(x, y, rad, s.l, s.c, s.o); g.fill();
+    ovalo(x - rad * 0.38, y - rad * 0.45, rad * 0.24, rad * 0.15, 'rgba(255,255,255,.6)');
+  }
+  function cucurucho(x, punta, ancho, alto) {
+    var arriba = punta - alto, d = g.createLinearGradient(x - ancho, 0, x + ancho, 0);
+    d.addColorStop(0, '#c9832f'); d.addColorStop(0.4, '#f6bd68'); d.addColorStop(1, '#b56f22');
+    g.beginPath(); g.moveTo(x - ancho, arriba); g.lineTo(x + ancho, arriba); g.lineTo(x, punta); g.closePath();
+    g.fillStyle = d; g.fill();
     g.save(); g.clip();
-    g.strokeStyle = '#b8762c'; g.lineWidth = Math.max(2, r * 0.07);
+    g.strokeStyle = 'rgba(126,70,18,.55)'; g.lineWidth = Math.max(1.5, ancho * 0.06);
     for (var k = -6; k <= 6; k++) {
-      g.beginPath(); g.moveTo(x + k * r * 0.4 - 1.5 * r, arriba); g.lineTo(x + k * r * 0.4 + 1.5 * r, base); g.stroke();
-      g.beginPath(); g.moveTo(x + k * r * 0.4 + 1.5 * r, arriba); g.lineTo(x + k * r * 0.4 - 1.5 * r, base); g.stroke();
+      [-1, 1].forEach(function (l) {
+        g.beginPath(); g.moveTo(x + k * ancho * 0.4 - l * ancho * 1.5, arriba); g.lineTo(x + k * ancho * 0.4 + l * ancho * 1.5, punta); g.stroke();
+      });
     }
     g.restore();
+    g.fillStyle = '#d9963f'; g.fillRect(x - ancho * 1.06, arriba - alto * 0.04, ancho * 2.12, alto * 0.11);
   }
-  function bocha(b, x, y, esPunta) {
-    var s = GUSTOS[b.gusto];
-    /* primero el borde (más grande y oscuro) y encima el relleno, así se distinguen dos bochas del mismo gusto */
-    [[s.m, Math.max(2, r * 0.06)], [s.c, 0]].forEach(function (capa) {
-      circulo(x, y, r + capa[1], capa[0]);
-      for (var k = -2; k <= 2; k++) {
-        circulo(x + k * r * 0.4, y + r * 0.72 - Math.abs(k) * r * 0.08, r * 0.24 + capa[1], capa[0]);
-      }
+  function fondo(ahora) {
+    var cielo = g.createLinearGradient(0, 0, 0, H);
+    cielo.addColorStop(0, '#8fd6ff'); cielo.addColorStop(1, '#fff1d2');
+    g.fillStyle = cielo; g.fillRect(0, 0, W, H);
+    [[0.15, 0.42, 1], [0.8, 0.28, 0.75], [0.5, 0.6, 0.6]].forEach(function (n, i) {
+      var x = (n[0] * W + ahora / (260 + i * 90)) % (W + 160) - 80, y = n[1] * H, t = 26 * n[2];
+      [[0, 0, 1], [1.1, 0.2, 0.75], [-1.1, 0.25, 0.7]].forEach(function (p) {
+        ovalo(x + p[0] * t, y + p[1] * t, t * p[2] * 1.2, t * p[2], 'rgba(255,255,255,.75)');
+      });
     });
-    circulo(x - r * 0.38, y - r * 0.4, r * 0.18, 'rgba(255,255,255,.55)');
-    g.lineCap = 'round'; g.lineWidth = Math.max(2, r * 0.09);
-    b.granas.forEach(function (p) {
-      var px = x + p.x * r, py = y + p.y * r, dx = Math.cos(p.g) * r * 0.09, dy = Math.sin(p.g) * r * 0.09;
-      g.strokeStyle = p.c; g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke();
-    });
-    if (b.cereza && esPunta) {
-      g.strokeStyle = '#3f8f3a'; g.beginPath(); g.moveTo(x, y - r * 1.1);
-      g.quadraticCurveTo(x + r * 0.05, y - r * 1.5, x + r * 0.35, y - r * 1.55); g.stroke();
-      circulo(x, y - r * 1.05, r * 0.3, '#d81f3c');
-      circulo(x - r * 0.1, y - r * 1.15, r * 0.08, 'rgba(255,255,255,.8)');
+    /* toldo a rayas */
+    var paso = W / Math.max(7, Math.round(W / 64));
+    for (var x = 0, i = 0; x < W - 1; x += paso, i++) {
+      g.fillStyle = i % 2 ? '#fff8ee' : '#ff5c7a';
+      g.fillRect(x, 0, paso + 0.5, 20);
+      g.beginPath(); g.arc(x + paso / 2, 20, paso / 2, 0, Math.PI); g.fill();
     }
+  }
+  function estrella(x, y, rad, llena) {
+    g.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? rad * 0.48 : rad;
+      g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    g.closePath();
+    g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = llena ? '#c98300' : '#ffffff';
+    g.stroke();
+    g.fillStyle = llena ? volumen(x, y, rad, '#fff6a8', '#ffd23f', '#f0a500') : 'rgba(255,255,255,.35)'; g.fill();
   }
   function oso(x, y) {
-    var R = r * 1.15, blanco = '#fff', linea = '#9cc4da';
-    g.lineWidth = 3; g.strokeStyle = linea;
-    [[-0.68, -0.72], [0.68, -0.72]].forEach(function (o) {
-      circulo(x + o[0] * R, y + o[1] * R, R * 0.32, blanco); g.stroke();
-      circulo(x + o[0] * R, y + o[1] * R, R * 0.15, '#ffc2d1');
+    var R = r * 0.95, piel = '#b9784a', clara = '#f3d3ab', sombra = '#8a5230';
+    /* cuerpo y delantal */
+    ovalo(x, y + R * 1.55, R * 1.05, R * 1.15, volumen(x, y + R * 1.4, R * 1.2, '#d79a68', piel, sombra));
+    ovalo(x, y + R * 1.75, R * 0.66, R * 0.85, '#ffffff');
+    ovalo(x, y + R * 1.6, R * 0.22, R * 0.18, '#ff5c7a');
+    [-1, 1].forEach(function (l) {
+      ovalo(x + l * R * 0.78, y - R * 0.72, R * 0.36, R * 0.36, piel);
+      ovalo(x + l * R * 0.78, y - R * 0.72, R * 0.19, R * 0.19, clara);
     });
-    circulo(x, y, R, blanco); g.stroke();
-    var mirada = bochas.length ? -R * 0.04 : 0;
-    circulo(x - R * 0.34 + mirada, y - R * 0.2 + mirada, R * 0.1, '#24303a');
-    circulo(x + R * 0.34 + mirada, y - R * 0.2 + mirada, R * 0.1, '#24303a');
-    circulo(x - R * 0.62, y + R * 0.12, R * 0.13, '#ffc2d1');
-    circulo(x + R * 0.62, y + R * 0.12, R * 0.13, '#ffc2d1');
-    circulo(x, y + R * 0.08, R * 0.14, '#24303a');
-    g.strokeStyle = '#24303a';
+    ovalo(x, y, R * 1.05, R, volumen(x, y, R * 1.1, '#dca271', piel, sombra));
+    ovalo(x, y + R * 0.38, R * 0.55, R * 0.45, clara);
+    /* gorro de heladero */
+    g.fillStyle = '#fff'; g.fillRect(x - R * 0.45, y - R * 1.18, R * 0.9, R * 0.3);
+    ovalo(x, y - R * 1.22, R * 0.52, R * 0.24, '#fff');
+    g.fillStyle = '#ff5c7a'; g.fillRect(x - R * 0.45, y - R * 0.97, R * 0.9, R * 0.09);
+    [-1, 1].forEach(function (l) {
+      ovalo(x + l * R * 0.4, y - R * 0.18, R * 0.13, R * 0.16, '#2b1a12');
+      ovalo(x + l * R * 0.4 - R * 0.04, y - R * 0.24, R * 0.045, R * 0.05, '#fff');
+      ovalo(x + l * R * 0.68, y + R * 0.18, R * 0.15, R * 0.1, 'rgba(255,90,120,.45)');
+    });
+    ovalo(x, y + R * 0.18, R * 0.18, R * 0.13, '#3a2015');
     if (boca > 0) {
-      circulo(x, y + R * 0.48, R * (0.1 + 0.18 * boca), '#7a2338');
+      ovalo(x, y + R * 0.55, R * 0.22, R * (0.08 + 0.18 * boca), '#7a2338');
+      ovalo(x, y + R * 0.62, R * 0.12, R * 0.07 * boca, '#ff8298');
     } else {
-      g.beginPath(); g.arc(x, y + R * 0.3, R * 0.28, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+      g.strokeStyle = '#3a2015'; g.lineWidth = Math.max(2, r * 0.07); g.lineCap = 'round';
+      g.beginPath(); g.arc(x, y + R * 0.36, R * 0.24, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
     }
+  }
+  /* globo con el helado que hay que armar */
+  function globo(x, ahora) {
+    var an = r * 2.3, al = r * 3.45, abajo = piso - 3.6 * r, arr = abajo - al, m = r * 0.52;
+    g.fillStyle = '#fff'; g.shadowColor = 'rgba(70,40,20,.25)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
+    g.beginPath(); g.roundRect(x - an / 2, arr, an, al, r * 0.55); g.fill();
+    g.shadowColor = 'transparent';
+    g.beginPath(); g.moveTo(x - r * 0.3, abajo - 1); g.lineTo(x, abajo + r * 0.32); g.lineTo(x + r * 0.3, abajo - 1); g.fill();
+    var punta = abajo - r * 0.18, alto = r * 1.15;
+    cucurucho(x, punta, m * 0.9, alto);
+    receta.forEach(function (gusto, i) {
+      var y = punta - alto - m * 0.45 - i * m * 1.15, late = i === puestas.length ? 1 + Math.sin(ahora / 160) * 0.09 : 1;
+      if (i === puestas.length) ovalo(x, y, m * 1.3 * late, m * 1.15 * late, 'rgba(255,210,63,.6)');
+      bocha(gusto, x, y, m * late);
+      if (i < puestas.length) {
+        ovalo(x + m * 1.35, y, m * 0.38, m * 0.38, '#2fbf5f');
+        g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, m * 0.12);
+        g.beginPath(); g.moveTo(x + m * 1.18, y); g.lineTo(x + m * 1.31, y + m * 0.14); g.lineTo(x + m * 1.55, y - m * 0.14); g.stroke();
+      }
+    });
   }
 
   var antes = 0;
   function cuadro(ahora) {
     var dt = Math.min(0.05, (ahora - antes) / 1000 || 0.016); antes = ahora;
-    g.clearRect(0, 0, W, H);
-    circulo(W * 0.9, H * 0.1, Math.min(W, H) * 0.07, '#ffd84a');
+    boca = Math.max(0, boca - dt * 2.5); salto = Math.max(0, salto - dt * 2.5); sacudon = Math.max(0, sacudon - dt * 3);
+    fondo(ahora);
+    for (var e = 0; e < META; e++) estrella(W / 2 + (e - (META - 1) / 2) * 44, 56, 17, e < estrellas);
+    var frase = cartel || 'Ahora: ' + GUSTOS[siguiente()].n;
+    g.font = '900 ' + Math.max(22, Math.min(34, W * 0.068)) + 'px system-ui, sans-serif';
+    g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#fff'; g.fillStyle = '#6d2f1a';
+    g.strokeText(frase, W / 2, 104); g.fillText(frase, W / 2, 104);
 
-    boca = Math.max(0, boca - dt * 2.5); salto = Math.max(0, salto - dt * 2); sacudon = Math.max(0, sacudon - dt * 3);
-    var x = cx + Math.sin(sacudon * 25) * sacudon * r * 0.2;
-    cucurucho(x);
-    for (var i = 0; i < bochas.length; i++) {
-      var b = bochas[i];
-      b.t = Math.min(1, b.t + dt * 2.6);
-      var destino = alturaBocha(i), y = destino, bx = x + Math.sin(ahora / 600 + i * 0.5) * i * r * 0.025;
-      if (b.t < 1) { y = -r + (destino + r) * b.t * b.t; }
-      bocha(b, bx, y, i === bochas.length - 1);
-    }
-    oso(osoX, osoY - Math.abs(Math.sin(salto * Math.PI * 2)) * salto * r * 0.8);
+    oso(osoX, cabezaY - Math.abs(Math.sin(salto * Math.PI)) * r * 0.25);
+    /* mostrador */
+    var madera = g.createLinearGradient(0, piso, 0, H);
+    madera.addColorStop(0, '#c98a57'); madera.addColorStop(1, '#9a5f39');
+    g.fillStyle = madera; g.fillRect(0, piso, W, H - piso);
+    g.fillStyle = '#e6ad78'; g.fillRect(0, piso, W, 6);
+
+    ovalo(cx, piso + 4, r * 0.8, r * 0.14, 'rgba(60,30,10,.3)');
+    cucurucho(cx, piso, r, 2.4 * r);
+    puestas.forEach(function (b, i) {
+      b.t = Math.min(1, b.t + dt * 2.8);
+      var destino = piso - 2.75 * r - i * 1.1 * r, y = -r + (destino + r) * b.t * b.t;
+      bocha(b.gusto, cx, y, r * (1 - i * 0.05));
+    });
+    if (!ocupado) globo(osoX + Math.sin(sacudon * 25) * sacudon * r * 0.25, ahora);
 
     for (var k = papelitos.length - 1; k >= 0; k--) {
       var p = papelitos[k];
@@ -250,32 +296,24 @@
     requestAnimationFrame(cuadro);
   }
 
-  /* tocar el osito o el helado: prueba un poco */
-  lienzo.addEventListener('pointerdown', function (e) {
-    var c = lienzo.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top;
-    var enOso = Math.hypot(x - osoX, y - osoY) < r * 1.6;
-    var enHelado = Math.abs(x - cx) < r * 1.2 && y > alturaBocha(Math.max(0, bochas.length - 1)) - r * 1.4;
-    if (enOso || enHelado) probar();
-  });
+  /* tocar el dibujo: repite qué gusto sigue */
+  lienzo.addEventListener('pointerdown', function () { if (!ocupado) pedir(); });
   window.addEventListener('keydown', function (e) {
     if (e.repeat) return;
     var n = Number(e.key);
-    if (n >= 1 && n <= GUSTOS.length) poner(n - 1);
-    else if (n === 7) ponerGranas();
-    else if (n === 8) ponerCereza();
-    else if (e.key === 'ArrowDown') probar();
+    if (n >= 1 && n <= GUSTOS.length) dar(n - 1);
   });
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('resize', medir);
 
   window.heladeria = {
     estado: function () {
-      return { bochas: bochas.map(function (b) { return { gusto: b.gusto, granas: b.granas.length, cereza: b.cereza }; }),
-               ocupado: ocupado, audio: ac !== null, r: r, cx: cx, osoX: osoX, osoY: osoY, W: W, H: H,
-               tope: alturaBocha(MAXIMO - 1) - r * 1.6 };
+      return { siguiente: siguiente(), puestas: puestas.length, estrellas: estrellas, ganados: ganados, ocupado: ocupado,
+               audio: ac !== null, arriba: piso - 7.05 * r, derecha: osoX + 1.15 * r, izquierda: cx - r, W: W, H: H };
     }
   };
 
+  nuevoPedido();
   medir();
   requestAnimationFrame(cuadro);
 })();
