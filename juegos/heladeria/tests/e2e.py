@@ -37,6 +37,9 @@ with sync_playwright() as p:
             if n == 1:
                 pg.wait_for_timeout(700)
                 pg.screenshot(path=str(BASE / f'captura-{w}.png'))
+            if n % 3 == 2:
+                esperado = ['¡Una estrella!', '¡Dos estrellas!', '¡Tres estrellas!'][n // 3]
+                pg.wait_for_function('t => heladeria.estado().cartel === t', arg=esperado)
             libre()
             if n < 8:
                 assert estado()['estrellas'] == (n + 1) // 3, estado()

@@ -13,11 +13,12 @@
   nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
         background: linear-gradient(#8a4f33, #6d3b25); box-shadow: inset 0 5px 0 #a8694a; }
   button { height: clamp(68px, 12vh, 108px); border: 0; border-radius: 22px; cursor: pointer; background: linear-gradient(#fffdf8, #ffe8cc);
-           box-shadow: 0 5px 0 #3f2013; display: flex; align-items: center; justify-content: center; }
+           box-shadow: 0 5px 0 #3f2013; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6d2f1a; font: 800 14px system-ui, sans-serif; }
   button:active { transform: translateY(4px); box-shadow: 0 1px 0 #3f2013; }
   button:focus-visible { outline: 5px solid #2b4c9b; }
   button.sigue { animation: latir .9s ease-in-out infinite; box-shadow: 0 0 0 5px #ffd23f, 0 5px 0 5px #3f2013; }
-  button svg { width: 78%; height: 88%; }
+  button svg { width: 78%; flex: 1; min-height: 0; }
+  button span { padding-bottom: 4px; }
   @keyframes latir { 50% { transform: scale(1.07); } }
   @media (min-width: 760px) { nav { grid-template-columns: repeat(6, 1fr); } }
 </style>
@@ -33,12 +34,12 @@
   var espera = Number(q.get('espera')) || 900;
   var BOCHAS = 3, META = 3;
   var GUSTOS = [
-    { n: 'frutilla', l: '#ffc0cf', c: '#ff6f91', o: '#c93d66' },
-    { n: 'chocolate', l: '#b9815f', c: '#7c4527', o: '#4d2512' },
-    { n: 'limón', l: '#fff9bd', c: '#ffe14a', o: '#d9a90c' },
-    { n: 'menta', l: '#d3fbe8', c: '#70dcae', o: '#2f9d73' },
-    { n: 'arándanos', l: '#d2c2fb', c: '#9674e0', o: '#5f3fae' },
-    { n: 'crema', l: '#fffdf4', c: '#ffeabb', o: '#d8ad62' }
+    { n: 'frutilla', f: '🍓', l: '#ff9aa8', c: '#ee3f5c', o: '#a81c38' },
+    { n: 'chocolate', f: '🍫', l: '#a8704c', c: '#6b3a1f', o: '#3d1e0e' },
+    { n: 'limón', f: '🍋', l: '#fffde0', c: '#fff27a', o: '#d8c21a' },
+    { n: 'menta', f: '🌿', l: '#d3fbe8', c: '#6fdcaa', o: '#249368' },
+    { n: 'uva', f: '🍇', l: '#c9a2ee', c: '#8a3fc4', o: '#521c80' },
+    { n: 'naranja', f: '🍊', l: '#ffd59a', c: '#ff8f14', o: '#c45c00' }
   ];
   var COLORES = ['#ff3b6b', '#2f8cff', '#ffc400', '#2fbf5f', '#9b4dff', '#ff7a1a'];
 
@@ -80,6 +81,7 @@
     botones.forEach(function (b, i) { b.classList.toggle('sigue', !ocupado && i === siguiente()); });
   }
   function pedir() { decir(GUSTOS[siguiente()].n); }
+  var FRASES = ['¡Una estrella!', '¡Dos estrellas!', '¡Tres estrellas!'];
   function nuevoPedido() {
     receta = []; puestas = [];
     while (receta.length < BOCHAS) {
@@ -94,8 +96,8 @@
     if (i !== siguiente()) { sacudon = 1; tono(260, 220, 0.15, 'triangle'); pedir(); return; }
     puestas.push({ gusto: i, t: 0 });
     tono(260 + puestas.length * 90, 620 + puestas.length * 130, 0.18);
-    if (puestas.length < BOCHAS) { marcar(); pedir(); return; }
-    ocupado = true; marcar(); cartel = '¡Listo!'; decir('¡listo!');
+    if (puestas.length < BOCHAS) { marcar(); decir(GUSTOS[i].n + '. Ahora, ' + GUSTOS[siguiente()].n); return; }
+    ocupado = true; marcar(); cartel = '¡Listo!'; decir(GUSTOS[i].n + '. ¡Listo!');
     setTimeout(comer, espera);
   }
   function comer() {
@@ -108,8 +110,8 @@
     }
     estrellas++;
     tono(880, 1320, 0.3, 'triangle');
-    if (estrellas < META) { cartel = '¡Una estrella!'; decir('¡una estrella!'); setTimeout(nuevoPedido, espera); return; }
-    ganados++; cartel = '¡Ganaste!'; decir('¡ganaste! ¡qué rico!');
+    if (estrellas < META) { cartel = FRASES[estrellas - 1]; decir(cartel); setTimeout(nuevoPedido, espera * 1.5); return; }
+    ganados++; cartel = FRASES[META - 1]; decir(cartel + ' ¡Ganaste!');
     [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tono(f, f, 0.22, 'triangle', i * 0.13); });
     for (var i = 0; i < 130; i++) {
       papelitos.push({ x: Math.random() * W, y: -Math.random() * H, v: 110 + Math.random() * 180,
@@ -126,7 +128,8 @@
     b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g' + i + '" cx="35%" cy="30%" r="75%">' +
       '<stop offset="0" stop-color="' + s.l + '"/><stop offset=".55" stop-color="' + s.c + '"/><stop offset="1" stop-color="' + s.o + '"/></radialGradient></defs>' +
       '<path d="M50 8c23 0 40 17 40 39 0 9-3 14-9 14-4 0-5 8-11 8s-6-6-11-6-5 12-11 12-6-9-11-9-6 7-11 7-6-12-12-14c-9-2-14-5-14-14C10 25 27 8 50 8z" fill="url(#g' + i + ')"/>' +
-      '<ellipse cx="35" cy="28" rx="11" ry="7" fill="#fff" opacity=".65" transform="rotate(-30 35 28)"/></svg>';
+      '<ellipse cx="35" cy="28" rx="11" ry="7" fill="#fff" opacity=".65" transform="rotate(-30 35 28)"/>' +
+      '<text x="50" y="96" font-size="34" text-anchor="middle">' + s.f + '</text></svg><span>' + s.n + '</span>';
     /* pointerdown para que respondan varios dedos; el click queda para el teclado */
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); dar(i); });
     b.addEventListener('click', function (e) { if (e.detail === 0) dar(i); });
@@ -266,7 +269,7 @@
     boca = Math.max(0, boca - dt * 2.5); salto = Math.max(0, salto - dt * 2.5); sacudon = Math.max(0, sacudon - dt * 3);
     fondo(ahora);
     for (var e = 0; e < META; e++) estrella(W / 2 + (e - (META - 1) / 2) * 44, 56, 17, e < estrellas);
-    var frase = cartel || 'Ahora: ' + GUSTOS[siguiente()].n;
+    var frase = cartel || 'Ahora: ' + GUSTOS[siguiente()].f + ' ' + GUSTOS[siguiente()].n;
     g.font = '900 ' + Math.max(22, Math.min(34, W * 0.068)) + 'px system-ui, sans-serif';
     g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#fff'; g.fillStyle = '#6d2f1a';
     g.strokeText(frase, W / 2, 104); g.fillText(frase, W / 2, 104);
@@ -308,7 +311,7 @@
 
   window.heladeria = {
     estado: function () {
-      return { siguiente: siguiente(), puestas: puestas.length, estrellas: estrellas, ganados: ganados, ocupado: ocupado,
+      return { cartel: cartel, siguiente: siguiente(), puestas: puestas.length, estrellas: estrellas, ganados: ganados, ocupado: ocupado,
                audio: ac !== null, arriba: piso - 7.05 * r, derecha: osoX + 1.15 * r, izquierda: cx - r, W: W, H: H };
     }
   };
