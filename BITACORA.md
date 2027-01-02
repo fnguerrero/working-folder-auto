@@ -2,6 +2,9 @@
 
 Una entrada por noche, la más nueva arriba.
 
+## 2027-01-02
+- Noche salteada por consumo: límite de 5 h al 61% (corrida extra; semanal 20%).
+
 ## 2027-01-01
 - **Lecturas del medidor** (apps, nuevo, terminado): anotás luz, gas o agua y ves consumo por día, proyección del período y factura estimada. Verif: 9 tests con `node --test` y e2e a 360 y 1280 px. No probado: celular físico ni importe contra una factura real. Probar: https://fnguerrero.github.io/working-folder-auto/apps/lecturas-del-medidor/
 - Modo COMPLETO (semanal 2%). Sin pedidos `noche` abiertos en los tres repos.
